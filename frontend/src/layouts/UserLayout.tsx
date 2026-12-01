@@ -23,15 +23,20 @@ export default function UserLayout() {
             (page) =>
                 page.route !== '/dashboard' &&
                 page.key !== 'it-tickets' &&
-                page.key.toLowerCase() !== 'leave' &&
+                !['leave', 'hr-leave'].includes(page.key.trim().toLowerCase()) &&
                 page.name.trim().toLowerCase() !== 'leave' &&
-                page.route.trim().toLowerCase() !== '/leave',
+                page.route.trim().toLowerCase() !== '/leave' &&
+                page.route.trim().toLowerCase() !== '/hr/leave',
         );
-        const trainingPage = availablePages.find(
-            (page) => page.key.trim().toLowerCase() === 'training',
+        const trainingPage = availablePages.find((page) => page.key.trim().toLowerCase() === 'training');
+        const hrPages = availablePages.filter((page) => page.key.trim().toLowerCase().startsWith('hr-'));
+        const hrLeavePage = pages.find((page) =>
+            ['leave', 'hr-leave'].includes(page.key.trim().toLowerCase()) ||
+            page.name.trim().toLowerCase() === 'leave' ||
+            page.route.trim().toLowerCase() === '/hr/leave',
         );
-        const hrEmployeesPage = availablePages.find(
-            (page) => page.key.trim().toLowerCase() === 'hr-employees',
+        const itPages = availablePages.filter((page) =>
+            ['it-assets', 'it-subscriptions'].includes(page.key.trim().toLowerCase()),
         );
         const trainingProgramPage = availablePages.find((page) => {
             const key = page.key.trim().toLowerCase();
@@ -43,37 +48,42 @@ export default function UserLayout() {
                 (page) => page !== undefined,
             ),
         );
+        const groupedItPages = new Set(itPages);
+        const groupedHrPages = new Set(hrPages);
         const menuItems: NavEntry[] = [
             { to: '/dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
             { to: '/attendance', label: 'Attendances', icon: 'clock' },
         ];
 
-        if (canManageHr) {
-            menuItems.push({
-                label: 'HR',
-                icon: 'users',
-                children: [
-                    ...(hrEmployeesPage
-                        ? [
-                              {
-                                  to: hrEmployeesPage.route,
-                                  label: 'Employee',
-                                  icon: hrEmployeesPage.icon ?? 'employees',
-                              },
-                          ]
-                        : []),
-                    {
-                        to: '/leave-request',
-                        label: 'Leave Request',
-                        icon: 'calendar',
-                    },
-                ],
-            });
-        } else {
-            menuItems.push({
+        const hrChildren: NavItem[] = hrPages.map((page) => ({
+            to: page.route,
+            label: page.name.trim().toLowerCase() === 'employees' ? 'Employee' : page.name,
+            icon: page.icon ?? page.key,
+        }));
+        if (canManageHr || hrLeavePage) {
+            hrChildren.push({
                 to: '/leave-request',
                 label: 'Leave Request',
                 icon: 'calendar',
+            });
+        }
+        if (hrChildren.length > 0) {
+            menuItems.push({
+                label: 'HR',
+                icon: 'users',
+                children: hrChildren,
+            });
+        }
+
+        if (itPages.length > 0) {
+            menuItems.push({
+                label: 'IT',
+                icon: 'server',
+                children: itPages.map((page) => ({
+                    to: page.route,
+                    label: page.key === 'it-subscriptions' ? 'IT Subscription' : 'IT Assets',
+                    icon: page.icon ?? page.key,
+                })),
             });
         }
 
@@ -109,9 +119,10 @@ export default function UserLayout() {
 
         menuItems.push(
             ...availablePages
-                .filter(
-                    (page) =>
-                        !trainingPages.has(page) && page !== hrEmployeesPage,
+                .filter((page) =>
+                    !trainingPages.has(page) &&
+                    !groupedItPages.has(page) &&
+                    !groupedHrPages.has(page),
                 )
                 .map((page) => ({
                     to: page.route,

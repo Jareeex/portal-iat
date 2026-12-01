@@ -12,3 +12,8 @@ Schedule::command('app:send-training-reminders')
     ->dailyAt('08:00')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
+
+Schedule::command('it-subscribe:send-reminders')
+    ->dailyAt('07:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
