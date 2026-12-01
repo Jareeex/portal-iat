@@ -7,10 +7,23 @@ import { useAuth } from '../../hooks/useAuth';
 import type { PortalPage } from '../../types';
 import { NavIcon } from '../../components/common/NavIcon';
 
+interface DashboardMenuGroup {
+    label: string;
+    icon: string;
+    pages: PortalPage[];
+}
+
+function dashboardPageRoute(page: PortalPage): string {
+    return ['leave', 'hr-leave'].includes(page.key.trim().toLowerCase()) ||
+        page.name.trim().toLowerCase() === 'leave' ||
+        page.route.trim().toLowerCase() === '/hr/leave'
+        ? '/leave-request'
+        : page.route;
+}
+
 export default function DashboardPage() {
-    const { refresh } = useAuth();
+    const { refresh, pages: accessiblePages } = useAuth();
     const [greeting, setGreeting] = useState('');
-    const [pages, setPages] = useState<PortalPage[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -19,14 +32,6 @@ export default function DashboardPage() {
             .dashboard()
             .then((d) => {
                 setGreeting(d.greeting);
-                setPages(
-                    d.pages.filter(
-                        (p) =>
-                            p.route !== '/dashboard' &&
-                            p.route !== '/attendance' &&
-                            p.route !== '/it/tickets',
-                    ),
-                );
                 void refresh().catch((e) => setError(errorMessage(e)));
             })
             .catch((e) => setError(errorMessage(e)))
@@ -34,6 +39,42 @@ export default function DashboardPage() {
     }, [refresh]);
 
     if (loading) return <Loader />;
+
+    const pages = accessiblePages.filter(
+        (page) =>
+            page.route !== '/dashboard' &&
+            page.route !== '/attendance' &&
+            page.route !== '/it/tickets' &&
+            page.key !== 'it-tickets',
+    );
+    const groupDefinitions = [
+        {
+            label: 'HR',
+            icon: 'users',
+            matches: (page: PortalPage) => page.key.trim().toLowerCase().startsWith('hr-'),
+        },
+        {
+            label: 'IT',
+            icon: 'server',
+            matches: (page: PortalPage) =>
+                ['it-assets', 'it-subscriptions'].includes(page.key.trim().toLowerCase()),
+        },
+        {
+            label: 'Training',
+            icon: 'graduation-cap',
+            matches: (page: PortalPage) =>
+                ['training', 'training-program'].includes(page.key.trim().toLowerCase()),
+        },
+    ];
+    const groups: DashboardMenuGroup[] = groupDefinitions
+        .map((definition) => ({
+            label: definition.label,
+            icon: definition.icon,
+            pages: pages.filter(definition.matches),
+        }))
+        .filter((group) => group.pages.length > 0);
+    const groupedPageIds = new Set(groups.flatMap((group) => group.pages.map((page) => page.id)));
+    const standalonePages = pages.filter((page) => !groupedPageIds.has(page.id));
 
     return (
         <div>
@@ -89,16 +130,48 @@ export default function DashboardPage() {
                         Lihat riwayat kehadiran Anda.
                     </span>
                 </Link>
-                {pages.map((p) => (
+                {groups.map((group) => (
+                    <details
+                        key={group.label}
+                        className="feature-card dashboard-menu-group"
+                    >
+                        <summary>
+                            <span className="feature-icon">
+                                <NavIcon name={group.icon} />
+                            </span>
+                            <strong>{group.label}</strong>
+                            <span className="muted">
+                                {group.pages.length} menu
+                            </span>
+                            <span className="dashboard-group-chevron" aria-hidden="true">
+                                ›
+                            </span>
+                        </summary>
+                        <div className="dashboard-menu-children">
+                            {group.pages.map((page) => (
+                                <Link
+                                    key={page.id}
+                                    to={dashboardPageRoute(page)}
+                                    className="dashboard-menu-child"
+                                >
+                                    <span>
+                                        <strong>
+                                            {['leave', 'hr-leave'].includes(page.key.trim().toLowerCase())
+                                                ? 'Leave Request'
+                                                : page.name}
+                                        </strong>
+                                        <small>{page.description ?? page.route}</small>
+                                    </span>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+                            ))}
+                        </div>
+                    </details>
+                ))}
+                {standalonePages.map((p) => (
                     <Link
                         key={p.id}
-                        to={
-                            p.name.trim().toLowerCase() === 'leave' ||
-                            p.key.trim().toLowerCase() === 'leave' ||
-                            p.route.trim().toLowerCase() === '/leave'
-                                ? '/leave-request'
-                                : p.route
-                        }
+                        to={dashboardPageRoute(p)}
                         className="feature-card"
                     >
                         <span className="feature-icon">

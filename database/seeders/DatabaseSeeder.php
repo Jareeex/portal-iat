@@ -42,8 +42,9 @@ class DatabaseSeeder extends Seeder
             ['department_id' => $dept['HR']->id,    'key' => 'hr-employees',  'name' => 'Employees',    'route' => '/hr/employees',  'icon' => 'users',            'sort_order' => 10],
             ['department_id' => $dept['HR']->id,    'key' => 'hr-leave',      'name' => 'Leave',        'route' => '/hr/leave',      'icon' => 'calendar',         'sort_order' => 11],
             ['department_id' => $dept['IT']->id,    'key' => 'it-assets',     'name' => 'IT Assets',    'route' => '/it/assets',     'icon' => 'server',           'sort_order' => 20],
-            ['department_id' => $dept['IT']->id,    'key' => 'it-tickets',    'name' => 'IT Tickets',   'route' => '/it/tickets',    'icon' => 'ticket',           'sort_order' => 21],
-            ['department_id' => $dept['IT']->id,    'key' => 'reports',       'name' => 'Reports',      'route' => '/reports',       'icon' => 'file-text',        'sort_order' => 22],
+            ['department_id' => $dept['IT']->id,    'key' => 'it-subscriptions', 'name' => 'IT Subscription', 'route' => '/it/subscriptions', 'icon' => 'cloud', 'sort_order' => 21],
+            ['department_id' => $dept['IT']->id,    'key' => 'it-tickets',    'name' => 'IT Tickets',   'route' => '/it/tickets',    'icon' => 'ticket',           'sort_order' => 22],
+            ['department_id' => $dept['IT']->id,    'key' => 'reports',       'name' => 'Reports',      'route' => '/reports',       'icon' => 'file-text',        'sort_order' => 23],
             ['department_id' => $dept['MKT']->id, 'key' => 'fis', 'name' => 'FIS', 'description' => 'Flight Information System', 'route' => '/fis', 'icon' => 'plane', 'sort_order' => 30],
         ];
 
