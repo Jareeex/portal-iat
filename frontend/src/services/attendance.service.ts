@@ -77,11 +77,14 @@ export const attendanceService = {
             .then((response) => response.data.data);
     },
 
-    updateGeofenceRadius: (radius_meters: number) =>
+    updateSettings: (settings: {
+        radius_meters: number;
+        late_tolerance_minutes: number;
+    }) =>
         api
             .put<{ data: AttendanceGeofenceSettings }>(
                 '/hr/attendance/settings',
-                { radius_meters },
+                settings,
             )
             .then((response) => response.data.data),
 

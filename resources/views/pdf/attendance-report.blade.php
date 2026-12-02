@@ -136,9 +136,13 @@
                 </thead>
                 <tbody>
                     @foreach ($employeeRecords as $attendance)
+                        @php($statuses = $attendanceStatuses[$attendance->id])
                         <tr>
                             <td>{{ $attendance->attendance_date->format('d/m/Y') }}</td>
-                            <td>{{ $attendance->clock_in_at->copy()->setTimezone($timezone)->format('H:i') }}</td>
+                            <td>
+                                {{ $attendance->clock_in_at->copy()->setTimezone($timezone)->format('H:i') }}
+                                <br><small>{{ $statuses['clock_in_status'] }}</small>
+                            </td>
                             <td>
                                 @if ($attendance->clock_in_is_offsite)
                                     On Leave
@@ -158,6 +162,9 @@
                                 {{ $attendance->clock_out_at
                                     ? $attendance->clock_out_at->copy()->setTimezone($timezone)->format('H:i')
                                     : 'Belum clock-out' }}
+                                @if ($attendance->clock_out_at)
+                                    <br><small>{{ $statuses['clock_out_status'] }}</small>
+                                @endif
                             </td>
                             <td>
                                 @if ($attendance->clock_out_at)

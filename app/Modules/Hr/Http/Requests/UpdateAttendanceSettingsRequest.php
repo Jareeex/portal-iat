@@ -18,6 +18,7 @@ class UpdateAttendanceSettingsRequest extends FormRequest
     {
         return [
             'radius_meters' => ['required', 'integer', 'min:1', 'max:100000'],
+            'late_tolerance_minutes' => ['sometimes', 'required', 'integer', 'min:0', 'max:1440'],
         ];
     }
 }
