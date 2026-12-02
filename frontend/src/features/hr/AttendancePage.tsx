@@ -94,12 +94,14 @@ function formatAttendanceLocation(
     labels: Record<string, string>,
     locationLabel: string | null,
 ): string {
-    const location =
-        distance === null
-            ? 'Lokasi tidak tercatat'
-            : `${distance} m dari lokasi kerja`;
+    const locationDetails = locationLabel
+        ? [locationLabel, distance === null ? null : `${distance} m`]
+              .filter(Boolean)
+              .join(' · ')
+        : distance === null
+          ? 'Lokasi tidak tercatat'
+          : `${distance} m dari lokasi kerja`;
     const offsiteReason = formatOffsiteReason(reason, details, labels);
-    const locationDetails = [locationLabel, location].filter(Boolean).join(' · ');
 
     return isOffsite
         ? ['On Leave', offsiteReason, locationDetails].filter(Boolean).join(' · ')
@@ -603,18 +605,14 @@ export default function AttendancePage() {
                         {record.clock_in_status}
                     </span>
                     <div className="muted">
-                        {record.clock_in_location_label &&
-                            `${record.clock_in_location_label} · `}
-                        {record.clock_in_distance_meters === null
-                            ? 'Lokasi tidak tercatat'
-                            : `${record.clock_in_distance_meters} m dari lokasi kerja`}
-                        {record.clock_in_is_offsite &&
-                            record.clock_in_reason &&
-                            ` · ${formatOffsiteReason(
-                                record.clock_in_reason,
-                                record.clock_in_reason_details,
-                                geofence?.offsite_reasons ?? {},
-                            )}`}
+                        {formatAttendanceLocation(
+                            record.clock_in_distance_meters,
+                            record.clock_in_is_offsite,
+                            record.clock_in_reason,
+                            record.clock_in_reason_details,
+                            geofence?.offsite_reasons ?? {},
+                            record.clock_in_location_label,
+                        )}
                     </div>
                     {record.clock_in_photo_available && (
                         <button
@@ -648,18 +646,14 @@ export default function AttendancePage() {
                     )}
                     {record.clock_out_at && (
                         <div className="muted">
-                            {record.clock_out_location_label &&
-                                `${record.clock_out_location_label} · `}
-                            {record.clock_out_distance_meters === null
-                                ? 'Lokasi tidak tercatat'
-                                : `${record.clock_out_distance_meters} m dari lokasi kerja`}
-                            {record.clock_out_is_offsite &&
-                                record.clock_out_reason &&
-                                ` · ${formatOffsiteReason(
-                                    record.clock_out_reason,
-                                    record.clock_out_reason_details,
-                                    geofence?.offsite_reasons ?? {},
-                                )}`}
+                            {formatAttendanceLocation(
+                                record.clock_out_distance_meters,
+                                record.clock_out_is_offsite,
+                                record.clock_out_reason,
+                                record.clock_out_reason_details,
+                                geofence?.offsite_reasons ?? {},
+                                record.clock_out_location_label,
+                            )}
                         </div>
                     )}
                     {record.clock_out_photo_available && (

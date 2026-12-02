@@ -144,9 +144,6 @@
                                 <br><small>{{ $statuses['clock_in_status'] }}</small>
                             </td>
                             <td>
-                                @if ($attendance->clock_in_location_label)
-                                    {{ $attendance->clock_in_location_label }} ·
-                                @endif
                                 @if ($attendance->clock_in_is_offsite)
                                     On Leave
                                     @if ($attendance->clock_in_reason)
@@ -154,6 +151,14 @@
                                     @endif
                                     @if ($attendance->clock_in_reason_details)
                                         · {{ $attendance->clock_in_reason_details }}
+                                    @endif
+                                    @if ($attendance->clock_in_location_label)
+                                        · {{ $attendance->clock_in_location_label }}
+                                    @endif
+                                @elseif ($attendance->clock_in_location_label)
+                                    {{ $attendance->clock_in_location_label }}
+                                    @if ($attendance->clock_in_distance_meters !== null)
+                                        · {{ $attendance->clock_in_distance_meters }} m
                                     @endif
                                 @else
                                     {{ $attendance->clock_in_distance_meters === null
@@ -170,9 +175,6 @@
                                 @endif
                             </td>
                             <td>
-                                @if ($attendance->clock_out_at && $attendance->clock_out_location_label)
-                                    {{ $attendance->clock_out_location_label }} ·
-                                @endif
                                 @if ($attendance->clock_out_at)
                                     @if ($attendance->clock_out_is_offsite)
                                         On Leave
@@ -181,6 +183,14 @@
                                         @endif
                                         @if ($attendance->clock_out_reason_details)
                                             · {{ $attendance->clock_out_reason_details }}
+                                        @endif
+                                        @if ($attendance->clock_out_location_label)
+                                            · {{ $attendance->clock_out_location_label }}
+                                        @endif
+                                    @elseif ($attendance->clock_out_location_label)
+                                        {{ $attendance->clock_out_location_label }}
+                                        @if ($attendance->clock_out_distance_meters !== null)
+                                            · {{ $attendance->clock_out_distance_meters }} m
                                         @endif
                                     @else
                                         {{ $attendance->clock_out_distance_meters === null
