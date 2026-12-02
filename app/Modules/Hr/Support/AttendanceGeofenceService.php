@@ -3,8 +3,9 @@
 namespace App\Modules\Hr\Support;
 
 use App\Models\User;
-use App\Modules\Hr\Models\AttendanceSetting;
+use App\Modules\Hr\Models\AttendanceWorkLocation;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class AttendanceGeofenceService
 {
@@ -13,6 +14,7 @@ class AttendanceGeofenceService
      *     latitude: float,
      *     longitude: float,
      *     distance_meters: int,
+     *     location_label: string|null,
      *     is_offsite: bool,
      *     reason: string|null,
      *     reason_details: string|null
@@ -25,24 +27,46 @@ class AttendanceGeofenceService
         ?string $reason,
         ?string $reasonDetails,
     ): array {
-        $settings = AttendanceSetting::query()->findOrFail(1);
-        $distanceMeters = $this->distanceMeters(
-            $latitude,
-            $longitude,
-            $settings->latitude,
-            $settings->longitude,
-        );
-        $isOffsite = $distanceMeters > $settings->radius_meters;
+        $workLocations = AttendanceWorkLocation::query()->get();
+        if ($workLocations->isEmpty()) {
+            throw new RuntimeException('At least one attendance work location must be configured.');
+        }
+
+        $nearestDistance = INF;
+        $matchedLocation = null;
+        foreach ($workLocations as $workLocation) {
+            $distance = $this->distanceMeters(
+                $latitude,
+                $longitude,
+                $workLocation->latitude,
+                $workLocation->longitude,
+            );
+
+            if ($distance < $nearestDistance) {
+                $nearestDistance = $distance;
+            }
+
+            if ($distance <= $workLocation->radius_meters
+                && ($matchedLocation === null || $distance < $matchedLocation['distance'])) {
+                $matchedLocation = [
+                    'name' => $workLocation->name,
+                    'distance' => $distance,
+                ];
+            }
+        }
+
+        $isOffsite = $matchedLocation === null;
+        $distanceMeters = $matchedLocation['distance'] ?? $nearestDistance;
 
         if ($isOffsite && ! $user->on_leave_enabled) {
             throw ValidationException::withMessages([
-                'latitude' => 'Lokasi di luar radius kantor dan akses On Leave belum diaktifkan.',
+                'latitude' => 'Lokasi di luar radius seluruh lokasi kerja dan akses On Leave belum diaktifkan.',
             ]);
         }
 
         if ($isOffsite && $reason === null) {
             throw ValidationException::withMessages([
-                'reason' => 'Alasan wajib diisi saat absensi di luar radius kantor.',
+                'reason' => 'Alasan wajib diisi saat absensi di luar radius lokasi kerja.',
             ]);
         }
 
@@ -56,6 +80,7 @@ class AttendanceGeofenceService
             'latitude' => $latitude,
             'longitude' => $longitude,
             'distance_meters' => (int) ceil($distanceMeters),
+            'location_label' => $matchedLocation['name'] ?? null,
             'is_offsite' => $isOffsite,
             'reason' => $isOffsite ? $reason : null,
             'reason_details' => $isOffsite ? $reasonDetails : null,

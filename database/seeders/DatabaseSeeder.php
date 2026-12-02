@@ -54,5 +54,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(TrainingPortalSeeder::class);
         $this->call(FisSeeder::class);
+        $this->call(AttendanceWorkLocationSeeder::class);
     }
 }

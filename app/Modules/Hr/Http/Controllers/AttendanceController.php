@@ -9,6 +9,7 @@ use App\Modules\Hr\Http\Requests\UpdateAttendanceRequest;
 use App\Modules\Hr\Http\Requests\UpdateAttendanceSettingsRequest;
 use App\Modules\Hr\Models\Attendance;
 use App\Modules\Hr\Models\AttendanceSetting;
+use App\Modules\Hr\Models\AttendanceWorkLocation;
 use App\Modules\Hr\Models\Employee;
 use App\Modules\Hr\Support\AttendanceGeofenceService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -47,6 +48,11 @@ class AttendanceController extends Controller
         $today = now($timezone)->toDateString();
         $date = $filters['date'] ?? $today;
         $settings = AttendanceSetting::query()->findOrFail(1);
+        $workLocations = AttendanceWorkLocation::query()->orderBy('id')->get();
+        $primaryWorkLocation = $workLocations->first();
+        if (! $primaryWorkLocation instanceof AttendanceWorkLocation) {
+            throw new RuntimeException('At least one attendance work location must be configured.');
+        }
 
         $records = Attendance::query()
             ->with(['employee.user.department'])
@@ -75,9 +81,18 @@ class AttendanceController extends Controller
             'today' => $todayRecord ? $this->attendanceData($todayRecord, $settings) : null,
             'timezone' => $timezone,
             'geofence' => [
-                'latitude' => $settings->latitude,
-                'longitude' => $settings->longitude,
-                'radius_meters' => $settings->radius_meters,
+                'latitude' => $primaryWorkLocation->latitude,
+                'longitude' => $primaryWorkLocation->longitude,
+                'radius_meters' => $primaryWorkLocation->radius_meters,
+                'work_locations' => $workLocations->map(
+                    fn (AttendanceWorkLocation $workLocation): array => [
+                        'id' => $workLocation->id,
+                        'name' => $workLocation->name,
+                        'latitude' => $workLocation->latitude,
+                        'longitude' => $workLocation->longitude,
+                        'radius_meters' => $workLocation->radius_meters,
+                    ],
+                )->values(),
                 'late_tolerance_minutes' => $settings->late_tolerance_minutes,
                 'offsite_reasons' => config('hr.attendance.offsite_reasons'),
                 'on_leave_enabled' => $user->on_leave_enabled,
@@ -198,9 +213,6 @@ class AttendanceController extends Controller
 
         return response()->json([
             'data' => [
-                'latitude' => $settings->latitude,
-                'longitude' => $settings->longitude,
-                'radius_meters' => $settings->radius_meters,
                 'late_tolerance_minutes' => $settings->late_tolerance_minutes,
             ],
         ]);
@@ -259,6 +271,7 @@ class AttendanceController extends Controller
                 'clock_in_latitude' => $location['latitude'],
                 'clock_in_longitude' => $location['longitude'],
                 'clock_in_distance_meters' => $location['distance_meters'],
+                'clock_in_location_label' => $location['location_label'],
                 'clock_in_is_offsite' => $location['is_offsite'],
                 'clock_in_reason' => $location['reason'],
                 'clock_in_reason_details' => $location['reason_details'],
@@ -325,6 +338,7 @@ class AttendanceController extends Controller
                 'clock_out_latitude' => $location['latitude'],
                 'clock_out_longitude' => $location['longitude'],
                 'clock_out_distance_meters' => $location['distance_meters'],
+                'clock_out_location_label' => $location['location_label'],
                 'clock_out_is_offsite' => $location['is_offsite'],
                 'clock_out_reason' => $location['reason'],
                 'clock_out_reason_details' => $location['reason_details'],

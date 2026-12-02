@@ -21,6 +21,7 @@ import type {
     AttendanceGeofence,
     AttendanceRecord,
     AttendanceUserOption,
+    AttendanceWorkLocation,
 } from '../../types';
 
 interface AttendancePreview {
@@ -167,11 +168,18 @@ export default function AttendancePage() {
     const [page, setPage] = useState(1);
     const [timezone, setTimezone] = useState('Asia/Jakarta');
     const [geofence, setGeofence] = useState<AttendanceGeofence | null>(null);
-    const [radiusInput, setRadiusInput] = useState('');
     const [lateToleranceInput, setLateToleranceInput] = useState('');
     const [settingsSaving, setSettingsSaving] = useState(false);
     const [settingsError, setSettingsError] = useState<string | null>(null);
     const [settingsSuccess, setSettingsSuccess] = useState<string | null>(null);
+    const [workLocationForm, setWorkLocationForm] = useState({
+        name: '',
+        latitude: '',
+        longitude: '',
+        radius_meters: '',
+    });
+    const [editingWorkLocationId, setEditingWorkLocationId] = useState<number | null>(null);
+    const [workLocationSaving, setWorkLocationSaving] = useState(false);
     const [actionSuccess, setActionSuccess] = useState<string | null>(null);
     const [records, setRecords] = useState<AttendanceRecord[]>([]);
     const [users, setUsers] = useState<AttendanceUserOption[]>([]);
@@ -222,7 +230,6 @@ export default function AttendancePage() {
                 page,
             });
             setGeofence(result.geofence);
-            setRadiusInput(String(result.geofence.radius_meters));
             setLateToleranceInput(String(result.geofence.late_tolerance_minutes));
             setRecords(result.records.data);
             setUsers(result.users);
@@ -252,13 +259,6 @@ export default function AttendancePage() {
         setSettingsError(null);
         setSettingsSuccess(null);
 
-        const radiusMeters = Number(radiusInput);
-        if (!Number.isInteger(radiusMeters) || radiusMeters < 1 || radiusMeters > 100000) {
-            setSettingsError('Radius harus berupa bilangan bulat antara 1 dan 100.000 meter.');
-
-            return;
-        }
-
         const lateToleranceMinutes = Number(lateToleranceInput);
         if (
             !Number.isInteger(lateToleranceMinutes) ||
@@ -274,19 +274,129 @@ export default function AttendancePage() {
         try {
             const updatedSettings =
                 await attendanceService.updateSettings({
-                    radius_meters: radiusMeters,
                     late_tolerance_minutes: lateToleranceMinutes,
                 });
             setGeofence((current) =>
                 current ? { ...current, ...updatedSettings } : current,
             );
-            setRadiusInput(String(updatedSettings.radius_meters));
             setLateToleranceInput(String(updatedSettings.late_tolerance_minutes));
-            setSettingsSuccess('Pengaturan attendance berhasil diperbarui.');
+            setSettingsSuccess('Toleransi attendance berhasil diperbarui.');
         } catch (saveError) {
             setSettingsError(errorMessage(saveError));
         } finally {
             setSettingsSaving(false);
+        }
+    }
+
+    function editWorkLocation(workLocation: AttendanceWorkLocation) {
+        setEditingWorkLocationId(workLocation.id);
+        setWorkLocationForm({
+            name: workLocation.name,
+            latitude: String(workLocation.latitude),
+            longitude: String(workLocation.longitude),
+            radius_meters: String(workLocation.radius_meters),
+        });
+        setSettingsError(null);
+        setSettingsSuccess(null);
+    }
+
+    function resetWorkLocationForm() {
+        setEditingWorkLocationId(null);
+        setWorkLocationForm({
+            name: '',
+            latitude: '',
+            longitude: '',
+            radius_meters: '',
+        });
+    }
+
+    async function submitWorkLocation(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setSettingsError(null);
+        setSettingsSuccess(null);
+
+        const latitude = Number(workLocationForm.latitude);
+        const longitude = Number(workLocationForm.longitude);
+        const radiusMeters = Number(workLocationForm.radius_meters);
+        if (
+            !workLocationForm.name.trim() ||
+            !Number.isFinite(latitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            !Number.isFinite(longitude) ||
+            longitude < -180 ||
+            longitude > 180 ||
+            !Number.isInteger(radiusMeters) ||
+            radiusMeters < 1 ||
+            radiusMeters > 100000
+        ) {
+            setSettingsError('Isi nama lokasi, koordinat yang valid, dan radius 1–100.000 meter.');
+
+            return;
+        }
+
+        setWorkLocationSaving(true);
+        try {
+            const payload = {
+                name: workLocationForm.name.trim(),
+                latitude,
+                longitude,
+                radius_meters: radiusMeters,
+            };
+            const savedWorkLocation = editingWorkLocationId === null
+                ? await attendanceService.createWorkLocation(payload)
+                : await attendanceService.updateWorkLocation(editingWorkLocationId, payload);
+
+            setGeofence((current) => {
+                if (!current) return current;
+
+                const workLocations = editingWorkLocationId === null
+                    ? [...current.work_locations, savedWorkLocation]
+                    : current.work_locations.map((workLocation) =>
+                          workLocation.id === savedWorkLocation.id
+                              ? savedWorkLocation
+                              : workLocation,
+                      );
+
+                return { ...current, work_locations: workLocations };
+            });
+            setSettingsSuccess('Lokasi kerja berhasil disimpan.');
+            resetWorkLocationForm();
+        } catch (saveError) {
+            setSettingsError(errorMessage(saveError));
+        } finally {
+            setWorkLocationSaving(false);
+        }
+    }
+
+    async function deleteWorkLocation(workLocation: AttendanceWorkLocation) {
+        if (!window.confirm(`Hapus lokasi kerja "${workLocation.name}"?`)) {
+            return;
+        }
+
+        setWorkLocationSaving(true);
+        setSettingsError(null);
+        setSettingsSuccess(null);
+        try {
+            await attendanceService.deleteWorkLocation(workLocation.id);
+            setGeofence((current) =>
+                current
+                    ? {
+                          ...current,
+                          work_locations: current.work_locations.filter(
+                              (location) => location.id !== workLocation.id,
+                          ),
+                      }
+                    : current,
+            );
+            if (editingWorkLocationId === workLocation.id) {
+                resetWorkLocationForm();
+            }
+            setSettingsSuccess('Lokasi kerja berhasil dihapus.');
+        } catch (deleteError) {
+            setSettingsError(errorMessage(deleteError));
+        } finally {
+            setWorkLocationSaving(false);
         }
     }
 
@@ -676,31 +786,15 @@ export default function AttendancePage() {
                 <section className="panel">
                     <h3>Pengaturan attendance</h3>
                     <p className="muted">
-                        {geofence
-                            ? `Koordinat tetap: ${geofence.latitude.toFixed(6)}, ${geofence.longitude.toFixed(6)}.`
-                            : 'Memuat koordinat lokasi kerja...'}{' '}
-                        On Leave otomatis tercatat jika absensi dilakukan di luar
-                        radius dan akun karyawan telah diaktifkan Master.
+                        Check-in dan check-out diterima jika berada dalam radius
+                        salah satu lokasi kerja. On Leave otomatis tercatat jika
+                        di luar seluruh radius dan fitur On Leave diaktifkan Master.
                     </p>
                     {settingsError && <Alert>{settingsError}</Alert>}
                     {settingsSuccess && (
                         <Alert kind="success">{settingsSuccess}</Alert>
                     )}
                     <form className="toolbar" onSubmit={submitSettings}>
-                        <Field label="Radius absensi (meter)">
-                            <input
-                                type="number"
-                                min={1}
-                                max={100000}
-                                step={1}
-                                value={radiusInput}
-                                onChange={(event) =>
-                                    setRadiusInput(event.target.value)
-                                }
-                                required
-                                disabled={settingsSaving || geofence === null}
-                            />
-                        </Field>
                         <Field label="Toleransi keterlambatan (menit)">
                             <input
                                 type="number"
@@ -723,6 +817,142 @@ export default function AttendancePage() {
                             {settingsSaving ? 'Menyimpan...' : 'Simpan pengaturan'}
                         </button>
                     </form>
+
+                    {isMaster && (
+                        <div className="attendance-work-locations">
+                            <h4>Lokasi kerja dan geofence</h4>
+                            <p className="muted">
+                                Setiap lokasi memiliki koordinat dan radius sendiri.
+                            </p>
+                            <form className="toolbar" onSubmit={submitWorkLocation}>
+                                <Field label="Nama lokasi">
+                                    <input
+                                        type="text"
+                                        maxLength={120}
+                                        value={workLocationForm.name}
+                                        onChange={(event) =>
+                                            setWorkLocationForm({
+                                                ...workLocationForm,
+                                                name: event.target.value,
+                                            })
+                                        }
+                                        required
+                                        disabled={workLocationSaving}
+                                    />
+                                </Field>
+                                <Field label="Latitude">
+                                    <input
+                                        type="number"
+                                        min={-90}
+                                        max={90}
+                                        step="any"
+                                        value={workLocationForm.latitude}
+                                        onChange={(event) =>
+                                            setWorkLocationForm({
+                                                ...workLocationForm,
+                                                latitude: event.target.value,
+                                            })
+                                        }
+                                        required
+                                        disabled={workLocationSaving}
+                                    />
+                                </Field>
+                                <Field label="Longitude">
+                                    <input
+                                        type="number"
+                                        min={-180}
+                                        max={180}
+                                        step="any"
+                                        value={workLocationForm.longitude}
+                                        onChange={(event) =>
+                                            setWorkLocationForm({
+                                                ...workLocationForm,
+                                                longitude: event.target.value,
+                                            })
+                                        }
+                                        required
+                                        disabled={workLocationSaving}
+                                    />
+                                </Field>
+                                <Field label="Radius geofence (meter)">
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        max={100000}
+                                        step={1}
+                                        value={workLocationForm.radius_meters}
+                                        onChange={(event) =>
+                                            setWorkLocationForm({
+                                                ...workLocationForm,
+                                                radius_meters: event.target.value,
+                                            })
+                                        }
+                                        required
+                                        disabled={workLocationSaving}
+                                    />
+                                </Field>
+                                <button
+                                    type="submit"
+                                    className="btn btn-primary"
+                                    disabled={workLocationSaving}
+                                >
+                                    {workLocationSaving
+                                        ? 'Menyimpan...'
+                                        : editingWorkLocationId === null
+                                          ? 'Tambah lokasi'
+                                          : 'Simpan lokasi'}
+                                </button>
+                                {editingWorkLocationId !== null && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-ghost"
+                                        onClick={resetWorkLocationForm}
+                                        disabled={workLocationSaving}
+                                    >
+                                        Batal edit
+                                    </button>
+                                )}
+                            </form>
+                            <div className="attendance-work-location-list">
+                                {geofence?.work_locations.map((workLocation) => (
+                                    <div
+                                        key={workLocation.id}
+                                        className="attendance-row-actions"
+                                    >
+                                        <div>
+                                            <strong>{workLocation.name}</strong>
+                                            <div className="muted">
+                                                {workLocation.latitude.toFixed(6)},{' '}
+                                                {workLocation.longitude.toFixed(6)} ·
+                                                {' '}{workLocation.radius_meters} m
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="btn btn-ghost"
+                                            onClick={() => editWorkLocation(workLocation)}
+                                            disabled={workLocationSaving}
+                                        >
+                                            Edit
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn btn-ghost"
+                                            onClick={() =>
+                                                void deleteWorkLocation(workLocation)
+                                            }
+                                            disabled={
+                                                workLocationSaving ||
+                                                geofence.work_locations.length <= 1
+                                            }
+                                        >
+                                            Hapus
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </section>
             )}
 
@@ -1092,7 +1322,36 @@ export default function AttendancePage() {
                                 }
                             />
                         </Field>
-                        <Field label="Lokasi clock-in">
+                        <Field label="Pilih lokasi kerja clock-in">
+                            <select
+                                value={
+                                    geofence?.work_locations.some(
+                                        (workLocation) =>
+                                            workLocation.name ===
+                                            editForm.clock_in_location_label,
+                                    )
+                                        ? editForm.clock_in_location_label
+                                        : ''
+                                }
+                                onChange={(event) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        clock_in_location_label: event.target.value,
+                                    })
+                                }
+                            >
+                                <option value="">Lokasi custom / tanpa pilihan</option>
+                                {geofence?.work_locations.map((workLocation) => (
+                                    <option
+                                        key={workLocation.id}
+                                        value={workLocation.name}
+                                    >
+                                        {workLocation.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
+                        <Field label="Lokasi clock-in (bisa input manual)">
                             <input
                                 type="text"
                                 maxLength={255}
@@ -1106,7 +1365,36 @@ export default function AttendancePage() {
                                 }
                             />
                         </Field>
-                        <Field label="Lokasi clock-out">
+                        <Field label="Pilih lokasi kerja clock-out">
+                            <select
+                                value={
+                                    geofence?.work_locations.some(
+                                        (workLocation) =>
+                                            workLocation.name ===
+                                            editForm.clock_out_location_label,
+                                    )
+                                        ? editForm.clock_out_location_label
+                                        : ''
+                                }
+                                onChange={(event) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        clock_out_location_label: event.target.value,
+                                    })
+                                }
+                            >
+                                <option value="">Lokasi custom / tanpa pilihan</option>
+                                {geofence?.work_locations.map((workLocation) => (
+                                    <option
+                                        key={workLocation.id}
+                                        value={workLocation.name}
+                                    >
+                                        {workLocation.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
+                        <Field label="Lokasi clock-out (bisa input manual)">
                             <input
                                 type="text"
                                 maxLength={255}
