@@ -144,6 +144,9 @@
                                 <br><small>{{ $statuses['clock_in_status'] }}</small>
                             </td>
                             <td>
+                                @if ($attendance->clock_in_location_label)
+                                    {{ $attendance->clock_in_location_label }} ·
+                                @endif
                                 @if ($attendance->clock_in_is_offsite)
                                     On Leave
                                     @if ($attendance->clock_in_reason)
@@ -167,6 +170,9 @@
                                 @endif
                             </td>
                             <td>
+                                @if ($attendance->clock_out_at && $attendance->clock_out_location_label)
+                                    {{ $attendance->clock_out_location_label }} ·
+                                @endif
                                 @if ($attendance->clock_out_at)
                                     @if ($attendance->clock_out_is_offsite)
                                         On Leave

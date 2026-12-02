@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
  * @property int $employee_id
  * @property Carbon $attendance_date
  * @property Carbon $clock_in_at
+ * @property string|null $clock_in_location_label
  * @property string|null $clock_in_photo_path
  * @property float|null $clock_in_latitude
  * @property float|null $clock_in_longitude
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $clock_in_reason
  * @property string|null $clock_in_reason_details
  * @property Carbon|null $clock_out_at
+ * @property string|null $clock_out_location_label
  * @property string|null $clock_out_photo_path
  * @property float|null $clock_out_latitude
  * @property float|null $clock_out_longitude
@@ -37,6 +39,7 @@ class Attendance extends Model
         'employee_id',
         'attendance_date',
         'clock_in_at',
+        'clock_in_location_label',
         'clock_in_photo_path',
         'clock_in_latitude',
         'clock_in_longitude',
@@ -45,6 +48,7 @@ class Attendance extends Model
         'clock_in_reason',
         'clock_in_reason_details',
         'clock_out_at',
+        'clock_out_location_label',
         'clock_out_photo_path',
         'clock_out_latitude',
         'clock_out_longitude',

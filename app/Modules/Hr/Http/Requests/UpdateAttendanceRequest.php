@@ -24,6 +24,8 @@ class UpdateAttendanceRequest extends FormRequest
             'attendance_date' => ['required', 'date_format:Y-m-d'],
             'clock_in_time' => ['required', 'date_format:H:i'],
             'clock_out_time' => ['nullable', 'date_format:H:i'],
+            'clock_in_location_label' => ['nullable', 'string', 'max:255'],
+            'clock_out_location_label' => ['nullable', 'string', 'max:255'],
         ];
     }
 

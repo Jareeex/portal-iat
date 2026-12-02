@@ -347,6 +347,10 @@ class AttendanceController extends Controller
         $clockOut = isset($data['clock_out_time']) && $data['clock_out_time'] !== ''
             ? Carbon::parse("{$date} {$data['clock_out_time']}", $timezone)->utc()
             : null;
+        $hasClockInLocationLabel = array_key_exists('clock_in_location_label', $data);
+        $hasClockOutLocationLabel = array_key_exists('clock_out_location_label', $data);
+        $clockInLocationLabel = $data['clock_in_location_label'] ?? null;
+        $clockOutLocationLabel = $data['clock_out_location_label'] ?? null;
         $editorId = $request->user()->getAuthIdentifier();
 
         $attendance = DB::transaction(function () use (
@@ -355,6 +359,10 @@ class AttendanceController extends Controller
             $date,
             $clockIn,
             $clockOut,
+            $hasClockInLocationLabel,
+            $hasClockOutLocationLabel,
+            $clockInLocationLabel,
+            $clockOutLocationLabel,
             $editorId,
         ): Attendance {
             $attendance = Attendance::query()->whereKey($attendance->id)->lockForUpdate()->firstOrFail();
@@ -372,13 +380,21 @@ class AttendanceController extends Controller
                 ]);
             }
 
-            $attendance->forceFill([
+            $attendanceData = [
                 'employee_id' => $employee->id,
                 'attendance_date' => $date,
                 'clock_in_at' => $clockIn,
                 'clock_out_at' => $clockOut,
                 'edited_by' => $editorId,
-            ])->save();
+            ];
+            if ($hasClockInLocationLabel) {
+                $attendanceData['clock_in_location_label'] = $clockInLocationLabel;
+            }
+            if ($hasClockOutLocationLabel) {
+                $attendanceData['clock_out_location_label'] = $clockOutLocationLabel;
+            }
+
+            $attendance->forceFill($attendanceData)->save();
 
             return $attendance->load(['employee.user.department']);
         });
@@ -435,6 +451,8 @@ class AttendanceController extends Controller
      *     attendance_date: string,
      *     clock_in_at: string,
      *     clock_out_at: string|null,
+     *     clock_in_location_label: string|null,
+     *     clock_out_location_label: string|null,
      *     clock_in_status: string,
      *     clock_out_status: string|null,
      *     clock_in_photo_available: bool,
@@ -467,6 +485,8 @@ class AttendanceController extends Controller
             'attendance_date' => $attendance->attendance_date->toDateString(),
             'clock_in_at' => $attendance->clock_in_at->toIso8601String(),
             'clock_out_at' => $attendance->clock_out_at?->toIso8601String(),
+            'clock_in_location_label' => $attendance->clock_in_location_label,
+            'clock_out_location_label' => $attendance->clock_out_location_label,
             ...$statuses,
             'clock_in_photo_available' => $attendance->clock_in_photo_path !== null
                 && $attendance->clock_in_photo_path !== '',

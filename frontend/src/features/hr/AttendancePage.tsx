@@ -91,16 +91,18 @@ function formatAttendanceLocation(
     reason: string | null,
     details: string | null,
     labels: Record<string, string>,
+    locationLabel: string | null,
 ): string {
     const location =
         distance === null
             ? 'Lokasi tidak tercatat'
             : `${distance} m dari lokasi kerja`;
     const offsiteReason = formatOffsiteReason(reason, details, labels);
+    const locationDetails = [locationLabel, location].filter(Boolean).join(' · ');
 
     return isOffsite
-        ? ['On Leave', offsiteReason, location].filter(Boolean).join(' · ')
-        : location;
+        ? ['On Leave', offsiteReason, locationDetails].filter(Boolean).join(' · ')
+        : locationDetails;
 }
 
 function downloadPdf(blob: Blob, fileName: string): void {
@@ -192,6 +194,8 @@ export default function AttendancePage() {
         attendance_date: '',
         clock_in_time: '',
         clock_out_time: '',
+        clock_in_location_label: '',
+        clock_out_location_label: '',
     });
     const [editError, setEditError] = useState<string | null>(null);
     const [editSaving, setEditSaving] = useState(false);
@@ -313,6 +317,8 @@ export default function AttendancePage() {
             attendance_date: record.attendance_date,
             clock_in_time: formatClockInput(record.clock_in_at, timezone),
             clock_out_time: formatClockInput(record.clock_out_at, timezone),
+            clock_in_location_label: record.clock_in_location_label ?? '',
+            clock_out_location_label: record.clock_out_location_label ?? '',
         });
         setEditError(null);
         setActionSuccess(null);
@@ -330,6 +336,8 @@ export default function AttendancePage() {
                 attendance_date: editForm.attendance_date,
                 clock_in_time: editForm.clock_in_time,
                 clock_out_time: editForm.clock_out_time || null,
+                clock_in_location_label: editForm.clock_in_location_label,
+                clock_out_location_label: editForm.clock_out_location_label,
             });
             setEditing(null);
             setActionSuccess('Data attendance berhasil diperbarui.');
@@ -485,6 +493,8 @@ export default function AttendancePage() {
                         {record.clock_in_status}
                     </span>
                     <div className="muted">
+                        {record.clock_in_location_label &&
+                            `${record.clock_in_location_label} · `}
                         {record.clock_in_distance_meters === null
                             ? 'Lokasi tidak tercatat'
                             : `${record.clock_in_distance_meters} m dari lokasi kerja`}
@@ -528,6 +538,8 @@ export default function AttendancePage() {
                     )}
                     {record.clock_out_at && (
                         <div className="muted">
+                            {record.clock_out_location_label &&
+                                `${record.clock_out_location_label} · `}
                             {record.clock_out_distance_meters === null
                                 ? 'Lokasi tidak tercatat'
                                 : `${record.clock_out_distance_meters} m dari lokasi kerja`}
@@ -607,6 +619,7 @@ export default function AttendancePage() {
                             record.clock_in_reason,
                             record.clock_in_reason_details,
                             geofence?.offsite_reasons ?? {},
+                            record.clock_in_location_label,
                         )}
                     </div>
                 </div>
@@ -632,6 +645,7 @@ export default function AttendancePage() {
                                 record.clock_out_reason,
                                 record.clock_out_reason_details,
                                 geofence?.offsite_reasons ?? {},
+                                record.clock_out_location_label,
                             )}
                         </div>
                     )}
@@ -1074,6 +1088,34 @@ export default function AttendancePage() {
                                     setEditForm({
                                         ...editForm,
                                         clock_out_time: event.target.value,
+                                    })
+                                }
+                            />
+                        </Field>
+                        <Field label="Lokasi clock-in">
+                            <input
+                                type="text"
+                                maxLength={255}
+                                placeholder="Contoh: Kantor pusat"
+                                value={editForm.clock_in_location_label}
+                                onChange={(event) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        clock_in_location_label: event.target.value,
+                                    })
+                                }
+                            />
+                        </Field>
+                        <Field label="Lokasi clock-out">
+                            <input
+                                type="text"
+                                maxLength={255}
+                                placeholder="Contoh: Kantor cabang"
+                                value={editForm.clock_out_location_label}
+                                onChange={(event) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        clock_out_location_label: event.target.value,
                                     })
                                 }
                             />
