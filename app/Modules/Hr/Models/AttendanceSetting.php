@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property float $latitude
  * @property float $longitude
  * @property int $radius_meters
+ * @property int $late_tolerance_minutes
  */
 class AttendanceSetting extends Model
 {
-    protected $fillable = ['latitude', 'longitude', 'radius_meters'];
+    protected $fillable = ['latitude', 'longitude', 'radius_meters', 'late_tolerance_minutes'];
 
     protected function casts(): array
     {
@@ -19,6 +20,7 @@ class AttendanceSetting extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'radius_meters' => 'integer',
+            'late_tolerance_minutes' => 'integer',
         ];
     }
 }

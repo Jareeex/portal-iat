@@ -72,18 +72,19 @@ class AttendanceController extends Controller
             ->first();
 
         return response()->json([
-            'today' => $todayRecord ? $this->attendanceData($todayRecord) : null,
+            'today' => $todayRecord ? $this->attendanceData($todayRecord, $settings) : null,
             'timezone' => $timezone,
             'geofence' => [
                 'latitude' => $settings->latitude,
                 'longitude' => $settings->longitude,
                 'radius_meters' => $settings->radius_meters,
+                'late_tolerance_minutes' => $settings->late_tolerance_minutes,
                 'offsite_reasons' => config('hr.attendance.offsite_reasons'),
                 'on_leave_enabled' => $user->on_leave_enabled,
             ],
             'records' => [
                 'data' => $records->getCollection()->map(
-                    fn (Attendance $attendance): array => $this->attendanceData($attendance),
+                    fn (Attendance $attendance): array => $this->attendanceData($attendance, $settings),
                 )->values(),
                 'current_page' => $records->currentPage(),
                 'last_page' => $records->lastPage(),
@@ -110,10 +111,11 @@ class AttendanceController extends Controller
     {
         $filters = $this->attendanceReportFilters($request);
         $records = $this->attendanceReportRecords($filters);
+        $settings = AttendanceSetting::query()->findOrFail(1);
 
         return response()->json([
             'data' => $records->map(
-                fn (Attendance $attendance): array => $this->attendanceData($attendance),
+                fn (Attendance $attendance): array => $this->attendanceData($attendance, $settings),
             )->values(),
         ]);
     }
@@ -123,9 +125,15 @@ class AttendanceController extends Controller
         $filters = $this->attendanceReportFilters($request);
         $records = $this->attendanceReportRecords($filters);
         $timezone = (string) config('hr.attendance.timezone');
+        $settings = AttendanceSetting::query()->findOrFail(1);
 
         return Pdf::loadView('pdf.attendance-report', [
             'employeeGroups' => $records->groupBy('employee_id'),
+            'attendanceStatuses' => $records->mapWithKeys(
+                fn (Attendance $attendance): array => [
+                    $attendance->id => $this->attendanceStatuses($attendance, $settings),
+                ],
+            ),
             'from' => $filters['from'],
             'to' => $filters['to'],
             'name' => $filters['name'] ?? null,
@@ -193,6 +201,7 @@ class AttendanceController extends Controller
                 'latitude' => $settings->latitude,
                 'longitude' => $settings->longitude,
                 'radius_meters' => $settings->radius_meters,
+                'late_tolerance_minutes' => $settings->late_tolerance_minutes,
             ],
         ]);
     }
@@ -426,6 +435,8 @@ class AttendanceController extends Controller
      *     attendance_date: string,
      *     clock_in_at: string,
      *     clock_out_at: string|null,
+     *     clock_in_status: string,
+     *     clock_out_status: string|null,
      *     clock_in_photo_available: bool,
      *     clock_out_photo_available: bool,
      *     clock_in_latitude: float|null,
@@ -443,8 +454,12 @@ class AttendanceController extends Controller
      *     employee: array{id: int, user_id: int|null, name: string, employee_number: string|null, department: string|null}
      * }
      */
-    private function attendanceData(Attendance $attendance): array
-    {
+    private function attendanceData(
+        Attendance $attendance,
+        ?AttendanceSetting $settings = null,
+    ): array {
+        $settings ??= AttendanceSetting::query()->findOrFail(1);
+        $statuses = $this->attendanceStatuses($attendance, $settings);
         $employee = $attendance->employee;
 
         return [
@@ -452,6 +467,7 @@ class AttendanceController extends Controller
             'attendance_date' => $attendance->attendance_date->toDateString(),
             'clock_in_at' => $attendance->clock_in_at->toIso8601String(),
             'clock_out_at' => $attendance->clock_out_at?->toIso8601String(),
+            ...$statuses,
             'clock_in_photo_available' => $attendance->clock_in_photo_path !== null
                 && $attendance->clock_in_photo_path !== '',
             'clock_out_photo_available' => $attendance->clock_out_photo_path !== null,
@@ -478,6 +494,36 @@ class AttendanceController extends Controller
                     ? null
                     : $employee->user->department?->name,
             ],
+        ];
+    }
+
+    /**
+     * @return array{clock_in_status: string, clock_out_status: string|null}
+     */
+    private function attendanceStatuses(Attendance $attendance, AttendanceSetting $settings): array
+    {
+        $timezone = (string) config('hr.attendance.timezone');
+        $date = $attendance->attendance_date->toDateString();
+        $clockInDeadline = Carbon::parse("{$date} 08:00", $timezone)
+            ->addMinutes($settings->late_tolerance_minutes);
+        $clockIn = $attendance->clock_in_at->copy()->setTimezone($timezone);
+        $clockOutStatus = null;
+
+        if ($attendance->clock_out_at !== null) {
+            $clockOut = $attendance->clock_out_at->copy()->setTimezone($timezone);
+            $workEnd = Carbon::parse("{$date} 17:00", $timezone);
+            $overtimeStart = Carbon::parse("{$date} 18:00", $timezone);
+
+            $clockOutStatus = match (true) {
+                $clockOut->lessThan($workEnd) => 'Early checkout',
+                $clockOut->greaterThan($overtimeStart) => 'Overtime',
+                default => 'On time',
+            };
+        }
+
+        return [
+            'clock_in_status' => $clockIn->greaterThan($clockInDeadline) ? 'Late' : 'On time',
+            'clock_out_status' => $clockOutStatus,
         ];
     }
 

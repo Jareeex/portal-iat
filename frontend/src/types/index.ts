@@ -78,6 +78,8 @@ export interface AttendanceRecord {
     attendance_date: string;
     clock_in_at: string;
     clock_out_at: string | null;
+    clock_in_status: 'Late' | 'On time';
+    clock_out_status: 'Early checkout' | 'On time' | 'Overtime' | null;
     clock_in_photo_available: boolean;
     clock_out_photo_available: boolean;
     clock_in_latitude: number | null;
@@ -111,6 +113,7 @@ export interface AttendanceGeofenceSettings {
     latitude: number;
     longitude: number;
     radius_meters: number;
+    late_tolerance_minutes: number;
 }
 
 export interface AttendanceGeofence extends AttendanceGeofenceSettings {

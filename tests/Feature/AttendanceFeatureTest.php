@@ -84,6 +84,7 @@ test('users clock in and out with a new photo and server-recorded time', functio
         ->assertJsonPath('geofence.latitude', -6.267306)
         ->assertJsonPath('geofence.longitude', 106.896514)
         ->assertJsonPath('geofence.radius_meters', 300)
+        ->assertJsonPath('geofence.late_tolerance_minutes', 15)
         ->assertJsonPath('geofence.on_leave_enabled', false)
         ->assertJsonMissingPath('records.data.0.clock_in_photo_path');
 
@@ -423,6 +424,39 @@ test('HR and Master can update the attendance radius', function () {
         'radius_meters' => 1000,
     ])->assertOk()
         ->assertJsonPath('data.radius_meters', 1000);
+});
+
+test('attendance status uses configurable late tolerance and checkout boundaries', function () {
+    $master = User::factory()->create([
+        'role' => User::ROLE_MASTER,
+        'is_active' => true,
+    ]);
+    Sanctum::actingAs($master);
+
+    $this->putJson('/api/hr/attendance/settings', [
+        'radius_meters' => 300,
+        'late_tolerance_minutes' => 10,
+    ])->assertOk()
+        ->assertJsonPath('data.late_tolerance_minutes', 10);
+
+    $cases = [
+        ['08:10', '16:59', 'On time', 'Early checkout'],
+        ['08:11', '17:00', 'Late', 'On time'],
+        ['08:00', '18:00', 'On time', 'On time'],
+        ['08:00', '18:01', 'On time', 'Overtime'],
+    ];
+
+    foreach ($cases as [$clockInTime, $clockOutTime, $clockInStatus, $clockOutStatus]) {
+        $user = User::factory()->create(['is_active' => true]);
+        $this->postJson('/api/hr/attendance', [
+            'user_id' => $user->id,
+            'attendance_date' => '2026-11-16',
+            'clock_in_time' => $clockInTime,
+            'clock_out_time' => $clockOutTime,
+        ])->assertCreated()
+            ->assertJsonPath('data.clock_in_status', $clockInStatus)
+            ->assertJsonPath('data.clock_out_status', $clockOutStatus);
+    }
 });
 
 test('attendance requires valid location coordinates', function () {

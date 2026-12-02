@@ -166,6 +166,7 @@ export default function AttendancePage() {
     const [timezone, setTimezone] = useState('Asia/Jakarta');
     const [geofence, setGeofence] = useState<AttendanceGeofence | null>(null);
     const [radiusInput, setRadiusInput] = useState('');
+    const [lateToleranceInput, setLateToleranceInput] = useState('');
     const [settingsSaving, setSettingsSaving] = useState(false);
     const [settingsError, setSettingsError] = useState<string | null>(null);
     const [settingsSuccess, setSettingsSuccess] = useState<string | null>(null);
@@ -218,6 +219,7 @@ export default function AttendancePage() {
             });
             setGeofence(result.geofence);
             setRadiusInput(String(result.geofence.radius_meters));
+            setLateToleranceInput(String(result.geofence.late_tolerance_minutes));
             setRecords(result.records.data);
             setUsers(result.users);
             setLastPage(result.records.last_page);
@@ -253,15 +255,30 @@ export default function AttendancePage() {
             return;
         }
 
+        const lateToleranceMinutes = Number(lateToleranceInput);
+        if (
+            !Number.isInteger(lateToleranceMinutes) ||
+            lateToleranceMinutes < 0 ||
+            lateToleranceMinutes > 1440
+        ) {
+            setSettingsError('Toleransi keterlambatan harus berupa bilangan bulat antara 0 dan 1.440 menit.');
+
+            return;
+        }
+
         setSettingsSaving(true);
         try {
             const updatedSettings =
-                await attendanceService.updateGeofenceRadius(radiusMeters);
+                await attendanceService.updateSettings({
+                    radius_meters: radiusMeters,
+                    late_tolerance_minutes: lateToleranceMinutes,
+                });
             setGeofence((current) =>
                 current ? { ...current, ...updatedSettings } : current,
             );
             setRadiusInput(String(updatedSettings.radius_meters));
-            setSettingsSuccess('Radius lokasi kerja berhasil diperbarui.');
+            setLateToleranceInput(String(updatedSettings.late_tolerance_minutes));
+            setSettingsSuccess('Pengaturan attendance berhasil diperbarui.');
         } catch (saveError) {
             setSettingsError(errorMessage(saveError));
         } finally {
@@ -462,6 +479,11 @@ export default function AttendancePage() {
                     {record.clock_in_is_offsite && (
                         <span className="badge badge-warning">On Leave</span>
                     )}
+                    <span
+                        className={`badge ${record.clock_in_status === 'Late' ? 'badge-warning' : 'badge-ok'}`}
+                    >
+                        {record.clock_in_status}
+                    </span>
                     <div className="muted">
                         {record.clock_in_distance_meters === null
                             ? 'Lokasi tidak tercatat'
@@ -496,6 +518,13 @@ export default function AttendancePage() {
                     <strong>{formatTime(record.clock_out_at, timezone)}</strong>
                     {record.clock_out_is_offsite && (
                         <span className="badge badge-warning">On Leave</span>
+                    )}
+                    {record.clock_out_status && (
+                        <span
+                            className={`badge ${record.clock_out_status === 'On time' ? 'badge-ok' : record.clock_out_status === 'Overtime' ? 'badge-accent' : 'badge-warning'}`}
+                        >
+                            {record.clock_out_status}
+                        </span>
                     )}
                     {record.clock_out_at && (
                         <div className="muted">
@@ -566,6 +595,11 @@ export default function AttendancePage() {
             render: (record) => (
                 <div>
                     <strong>{formatTime(record.clock_in_at, timezone)}</strong>
+                    <span
+                        className={`badge ${record.clock_in_status === 'Late' ? 'badge-warning' : 'badge-ok'}`}
+                    >
+                        {record.clock_in_status}
+                    </span>
                     <div className="muted">
                         {formatAttendanceLocation(
                             record.clock_in_distance_meters,
@@ -583,6 +617,13 @@ export default function AttendancePage() {
             render: (record) => (
                 <div>
                     <strong>{formatTime(record.clock_out_at, timezone)}</strong>
+                    {record.clock_out_status && (
+                        <span
+                            className={`badge ${record.clock_out_status === 'On time' ? 'badge-ok' : record.clock_out_status === 'Overtime' ? 'badge-accent' : 'badge-warning'}`}
+                        >
+                            {record.clock_out_status}
+                        </span>
+                    )}
                     {record.clock_out_at && (
                         <div className="muted">
                             {formatAttendanceLocation(
@@ -619,7 +660,7 @@ export default function AttendancePage() {
 
             {canManage && (
                 <section className="panel">
-                    <h3>Lokasi kerja</h3>
+                    <h3>Pengaturan attendance</h3>
                     <p className="muted">
                         {geofence
                             ? `Koordinat tetap: ${geofence.latitude.toFixed(6)}, ${geofence.longitude.toFixed(6)}.`
@@ -646,12 +687,26 @@ export default function AttendancePage() {
                                 disabled={settingsSaving || geofence === null}
                             />
                         </Field>
+                        <Field label="Toleransi keterlambatan (menit)">
+                            <input
+                                type="number"
+                                min={0}
+                                max={1440}
+                                step={1}
+                                value={lateToleranceInput}
+                                onChange={(event) =>
+                                    setLateToleranceInput(event.target.value)
+                                }
+                                required
+                                disabled={settingsSaving || geofence === null}
+                            />
+                        </Field>
                         <button
                             type="submit"
                             className="btn btn-primary"
                             disabled={settingsSaving || geofence === null}
                         >
-                            {settingsSaving ? 'Menyimpan...' : 'Simpan radius'}
+                            {settingsSaving ? 'Menyimpan...' : 'Simpan pengaturan'}
                         </button>
                     </form>
                 </section>
