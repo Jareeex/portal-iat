@@ -116,6 +116,15 @@ export interface AttendanceGeofenceSettings {
     longitude: number;
     radius_meters: number;
     late_tolerance_minutes: number;
+    work_locations: AttendanceWorkLocation[];
+}
+
+export interface AttendanceWorkLocation {
+    id: number;
+    name: string;
+    latitude: number;
+    longitude: number;
+    radius_meters: number;
 }
 
 export interface AttendanceGeofence extends AttendanceGeofenceSettings {

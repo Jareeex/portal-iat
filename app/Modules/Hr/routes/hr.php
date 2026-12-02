@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Hr\Http\Controllers\AttendanceController;
+use App\Modules\Hr\Http\Controllers\AttendanceWorkLocationController;
 use App\Modules\Hr\Http\Controllers\EmployeeController;
 use App\Modules\Hr\Http\Controllers\ExperienceController;
 use App\Modules\Hr\Http\Controllers\JobPositionController;
@@ -27,6 +28,15 @@ Route::middleware(config('hr.route.middleware'))
         Route::put('attendance/settings', [AttendanceController::class, 'updateSettings'])
             ->middleware('page.access:hr-employees,edit')
             ->name('attendance.settings.update');
+        Route::post('attendance/work-locations', [AttendanceWorkLocationController::class, 'store'])
+            ->middleware('role.master')
+            ->name('attendance.work-locations.store');
+        Route::put('attendance/work-locations/{workLocation}', [AttendanceWorkLocationController::class, 'update'])
+            ->middleware('role.master')
+            ->name('attendance.work-locations.update');
+        Route::delete('attendance/work-locations/{workLocation}', [AttendanceWorkLocationController::class, 'destroy'])
+            ->middleware('role.master')
+            ->name('attendance.work-locations.destroy');
         Route::post('attendance/clock-in', [AttendanceController::class, 'clockIn'])
             ->name('attendance.clock-in');
         Route::post('attendance/clock-out', [AttendanceController::class, 'clockOut'])

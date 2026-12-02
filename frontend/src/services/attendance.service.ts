@@ -4,6 +4,7 @@ import type {
     AttendanceIndex,
     AttendanceRecord,
     AttendanceUserOption,
+    AttendanceWorkLocation,
     Paginated,
 } from '../types';
 
@@ -78,15 +79,36 @@ export const attendanceService = {
     },
 
     updateSettings: (settings: {
-        radius_meters: number;
         late_tolerance_minutes: number;
     }) =>
         api
-            .put<{ data: AttendanceGeofenceSettings }>(
+            .put<{ data: Pick<AttendanceGeofenceSettings, 'late_tolerance_minutes'> }>(
                 '/hr/attendance/settings',
                 settings,
             )
             .then((response) => response.data.data),
+
+    createWorkLocation: (workLocation: Omit<AttendanceWorkLocation, 'id'>) =>
+        api
+            .post<{ data: AttendanceWorkLocation }>(
+                '/hr/attendance/work-locations',
+                workLocation,
+            )
+            .then((response) => response.data.data),
+
+    updateWorkLocation: (
+        id: number,
+        workLocation: Omit<AttendanceWorkLocation, 'id'>,
+    ) =>
+        api
+            .put<{ data: AttendanceWorkLocation }>(
+                `/hr/attendance/work-locations/${id}`,
+                workLocation,
+            )
+            .then((response) => response.data.data),
+
+    deleteWorkLocation: (id: number) =>
+        api.delete<{ message: string }>(`/hr/attendance/work-locations/${id}`),
 
     update: (
         id: number,

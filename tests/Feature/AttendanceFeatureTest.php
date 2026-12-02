@@ -4,6 +4,7 @@ use App\Models\Department;
 use App\Models\Page;
 use App\Models\User;
 use App\Modules\Hr\Models\Attendance;
+use App\Modules\Hr\Models\AttendanceWorkLocation;
 use App\Services\AccessService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -388,46 +389,87 @@ test('master can enable or disable On Leave for an individual account', function
     ])->assertForbidden();
 });
 
-test('HR and Master can update the attendance radius', function () {
-    $department = Department::create([
-        'name' => 'Human Resources',
-        'code' => 'HR',
-        'has_full_access' => false,
-    ]);
-    $page = Page::create([
-        'department_id' => $department->id,
-        'key' => 'hr-employees',
-        'name' => 'Employees',
-        'route' => '/hr/employees',
-        'is_active' => true,
-    ]);
-    $hrEditor = User::factory()->create([
-        'department_id' => $department->id,
-        'is_active' => true,
-    ]);
-    app(AccessService::class)->sync($hrEditor, [$page->id], [$page->id]);
+test('Master manages multiple work locations and cannot remove the last location', function () {
     $master = User::factory()->create([
         'role' => User::ROLE_MASTER,
         'is_active' => true,
     ]);
     $viewer = User::factory()->create(['is_active' => true]);
 
-    Sanctum::actingAs($hrEditor);
-    $this->putJson('/api/hr/attendance/settings', [
-        'radius_meters' => 500,
-    ])->assertOk()
-        ->assertJsonPath('data.radius_meters', 500);
-
     Sanctum::actingAs($viewer);
-    $this->putJson('/api/hr/attendance/settings', [
-        'radius_meters' => 750,
+    $this->postJson('/api/hr/attendance/work-locations', [
+        'name' => 'Lokasi Terlarang',
+        'latitude' => -6.280000,
+        'longitude' => 106.896514,
+        'radius_meters' => 150,
     ])->assertForbidden();
 
     Sanctum::actingAs($master);
-    $this->putJson('/api/hr/attendance/settings', [
-        'radius_meters' => 1000,
+    $this->getJson('/api/hr/attendance?date=2026-11-16')
+        ->assertOk()
+        ->assertJsonPath('geofence.work_locations.0.name', 'Lokasi Kerja')
+        ->assertJsonPath('geofence.work_locations.0.radius_meters', 300);
+
+    $this->postJson('/api/hr/attendance/work-locations', [
+        'name' => 'Kantor Cabang',
+        'latitude' => -6.280000,
+        'longitude' => 106.896514,
+        'radius_meters' => 150,
+    ])->assertCreated()
+        ->assertJsonPath('data.name', 'Kantor Cabang')
+        ->assertJsonPath('data.radius_meters', 150);
+
+    $workLocation = AttendanceWorkLocation::query()
+        ->where('name', 'Kantor Cabang')
+        ->firstOrFail();
+    $this->putJson("/api/hr/attendance/work-locations/{$workLocation->id}", [
+        'name' => 'Kantor Cabang Barat',
+        'latitude' => -6.280000,
+        'longitude' => 106.896514,
+        'radius_meters' => 250,
     ])->assertOk()
-        ->assertJsonPath('data.radius_meters', 1000);
+        ->assertJsonPath('data.name', 'Kantor Cabang Barat')
+        ->assertJsonPath('data.radius_meters', 250);
+
+    $this->deleteJson("/api/hr/attendance/work-locations/{$workLocation->id}")
+        ->assertOk();
+
+    $onlyLocation = AttendanceWorkLocation::query()->firstOrFail();
+    $this->deleteJson("/api/hr/attendance/work-locations/{$onlyLocation->id}")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('work_location');
+});
+
+test('clock-in accepts any configured location using that location radius', function () {
+    Storage::fake('local');
+    AttendanceWorkLocation::query()->create([
+        'name' => 'Kantor Cabang',
+        'latitude' => -6.280000,
+        'longitude' => 106.896514,
+        'radius_meters' => 150,
+    ]);
+
+    $nearbyUser = User::factory()->create(['is_active' => true]);
+    $distantUser = User::factory()->create(['is_active' => true]);
+
+    Sanctum::actingAs($nearbyUser);
+    $this->post('/api/hr/attendance/clock-in', hrAttendancePayload(
+        'branch-nearby.jpg',
+        -6.280000,
+        106.896514,
+    ), ['Accept' => 'application/json'])
+        ->assertCreated()
+        ->assertJsonPath('data.clock_in_location_label', 'Kantor Cabang')
+        ->assertJsonPath('data.clock_in_distance_meters', 0);
+
+    Sanctum::actingAs($distantUser);
+    $this->post('/api/hr/attendance/clock-in', hrAttendancePayload(
+        'branch-outside.jpg',
+        -6.281800,
+        106.896514,
+    ), ['Accept' => 'application/json'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('latitude');
 });
 
 test('attendance status uses configurable late tolerance and checkout boundaries', function () {
@@ -438,7 +480,6 @@ test('attendance status uses configurable late tolerance and checkout boundaries
     Sanctum::actingAs($master);
 
     $this->putJson('/api/hr/attendance/settings', [
-        'radius_meters' => 300,
         'late_tolerance_minutes' => 10,
     ])->assertOk()
         ->assertJsonPath('data.late_tolerance_minutes', 10);
