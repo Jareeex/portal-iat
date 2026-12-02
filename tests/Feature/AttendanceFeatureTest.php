@@ -442,7 +442,7 @@ test('Master manages multiple work locations and cannot remove the last location
 
 test('clock-in accepts any configured location using that location radius', function () {
     Storage::fake('local');
-    AttendanceWorkLocation::query()->create([
+    $branch = AttendanceWorkLocation::query()->create([
         'name' => 'Kantor Cabang',
         'latitude' => -6.280000,
         'longitude' => 106.896514,
@@ -461,6 +461,21 @@ test('clock-in accepts any configured location using that location radius', func
         ->assertCreated()
         ->assertJsonPath('data.clock_in_location_label', 'Kantor Cabang')
         ->assertJsonPath('data.clock_in_distance_meters', 0);
+
+    $master = User::factory()->create([
+        'role' => User::ROLE_MASTER,
+        'is_active' => true,
+    ]);
+    Sanctum::actingAs($master);
+    $this->putJson("/api/hr/attendance/work-locations/{$branch->id}", [
+        'name' => 'Office A',
+        'latitude' => -6.280000,
+        'longitude' => 106.896514,
+        'radius_meters' => 150,
+    ])->assertOk();
+    $this->getJson('/api/hr/attendance?date='.now('Asia/Jakarta')->toDateString())
+        ->assertOk()
+        ->assertJsonPath('records.data.0.clock_in_location_label', 'Office A');
 
     Sanctum::actingAs($distantUser);
     $this->post('/api/hr/attendance/clock-in', hrAttendancePayload(

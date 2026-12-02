@@ -3,6 +3,7 @@
 namespace App\Modules\Hr\Http\Controllers;
 
 use App\Models\User;
+use App\Modules\Hr\Models\Attendance;
 use App\Modules\Hr\Models\AttendanceWorkLocation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,21 @@ class AttendanceWorkLocationController extends Controller
     public function update(Request $request, AttendanceWorkLocation $workLocation): JsonResponse
     {
         $this->authorizeMaster($request);
-        $workLocation->update($this->validatedData($request, $workLocation));
+        $data = $this->validatedData($request, $workLocation);
+        $previousName = $workLocation->name;
+
+        DB::transaction(function () use ($data, $previousName, $workLocation): void {
+            $workLocation->update($data);
+
+            if ($previousName !== $data['name']) {
+                Attendance::query()
+                    ->where('clock_in_location_label', $previousName)
+                    ->update(['clock_in_location_label' => $data['name']]);
+                Attendance::query()
+                    ->where('clock_out_location_label', $previousName)
+                    ->update(['clock_out_location_label' => $data['name']]);
+            }
+        });
 
         return response()->json(['data' => $workLocation->refresh()]);
     }
