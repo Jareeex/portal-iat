@@ -78,6 +78,8 @@ export interface AttendanceRecord {
     attendance_date: string;
     clock_in_at: string;
     clock_out_at: string | null;
+    clock_in_location_label: string | null;
+    clock_out_location_label: string | null;
     clock_in_status: 'Late' | 'On time';
     clock_out_status: 'Early checkout' | 'On time' | 'Overtime' | null;
     clock_in_photo_available: boolean;

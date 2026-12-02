@@ -151,9 +151,13 @@ test('master and employee page editors can correct attendance times', function (
         'attendance_date' => '2026-11-16',
         'clock_in_time' => '08:30',
         'clock_out_time' => '17:00',
+        'clock_in_location_label' => 'Kantor pusat',
+        'clock_out_location_label' => 'Kantor cabang',
     ])->assertOk()
         ->assertJsonPath('data.clock_in_at', '2026-11-16T01:30:00+00:00')
-        ->assertJsonPath('data.clock_out_at', '2026-11-16T10:00:00+00:00');
+        ->assertJsonPath('data.clock_out_at', '2026-11-16T10:00:00+00:00')
+        ->assertJsonPath('data.clock_in_location_label', 'Kantor pusat')
+        ->assertJsonPath('data.clock_out_location_label', 'Kantor cabang');
 
     $viewer = User::factory()->create(['is_active' => true]);
     Sanctum::actingAs($viewer);

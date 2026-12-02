@@ -95,6 +95,8 @@ export const attendanceService = {
             attendance_date: string;
             clock_in_time: string;
             clock_out_time: string | null;
+            clock_in_location_label: string;
+            clock_out_location_label: string;
         },
     ) =>
         api
