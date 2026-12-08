@@ -2692,6 +2692,23 @@ input[type='checkbox'] {
 .login-card .btn-block {
     margin-top: 6px;
 }
+.back-to-home {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 7px;
+    margin: 16px auto 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+.back-to-home:hover {
+    color: var(--primary);
+}
+.back-to-home .nav-icon {
+    width: 15px;
+    height: 15px;
+}
 .dashboard-hero {
     position: relative;
     display: flex;
