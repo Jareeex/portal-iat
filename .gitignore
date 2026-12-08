@@ -1,4 +1,6 @@
 /.phpunit.cache
+/eval "$(ssh-agent -s)"
+/eval "$(ssh-agent -s)".pub
 /bootstrap/ssr
 /node_modules
 /frontend/node_modules/

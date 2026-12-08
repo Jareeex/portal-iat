@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
+Route::view('/', 'dashboardnew')->name('landing');
+
 Route::fallback(function () {
     abort_if(request()->is('api/*'), 404);
 
