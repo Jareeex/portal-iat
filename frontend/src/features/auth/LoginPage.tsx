@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { errorMessage } from '../../utils/error';
 import { Alert, Loader } from '../../components/common/Feedback';
+import { NavIcon } from '../../components/common/NavIcon';
 
 export default function LoginPage() {
     const { user, loading, login } = useAuth();
@@ -113,6 +114,11 @@ export default function LoginPage() {
                 >
                     {submitting ? 'Memverifikasi akses...' : 'Masuk ke portal'}
                 </button>
+
+                <a className="back-to-home" href="/">
+                    <NavIcon name="arrow-left" />
+                    <span>Kembali ke Beranda</span>
+                </a>
             </form>
         </div>
     );
