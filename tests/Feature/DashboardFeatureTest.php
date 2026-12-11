@@ -52,3 +52,11 @@ test('dashboard shows only pages explicitly granted by Master alongside fixed sh
         ->assertJsonMissing(['key' => 'department-page'])
         ->assertJsonMissing(['key' => 'shared-page']);
 });
+
+    test('public dashboard links directly to external weather and NOTAM services', function () {
+        $this->get('/')
+        ->assertOk()
+        ->assertSee('href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Indonesia.png"', false)
+        ->assertSee('href="https://stamet-beringin.bmkg.go.id/prakiraan-angin"', false)
+        ->assertSee('href="https://notams.aim.faa.gov/notamSearch/nsapp.html#/"', false);
+    });

@@ -2,11 +2,13 @@
     // Format: judul => [[label, ikon Font Awesome], ...]
     $sections = [
         'Weather & Briefing' => [
-            ['Weather Image', 'fa-cloud'], ['Streamline', 'fa-map'],
+            ['Weather Image', 'fa-cloud', 'https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Indonesia.png'],
+            ['Streamline', 'fa-map', 'https://stamet-beringin.bmkg.go.id/prakiraan-angin'],
             ['METAR / TAFOR', 'fa-cloud-arrow-down'], ['BMKG TAF', 'fa-map'],
         ],
         'Clearance & Flight Information' => [
-            ['Approach Charts', 'fa-chart-line'], ['NOTAM', 'fa-newspaper'],
+            ['Approach Charts', 'fa-chart-line'],
+            ['NOTAM', 'fa-newspaper', 'https://notams.aim.faa.gov/notamSearch/nsapp.html#/'],
             ['Chronos', 'fa-map'], ['Electronic Flight Plan', 'fa-id-card'],
         ],
         'Flight Tracking' => [
