@@ -1,10 +1,11 @@
 @php
-    // Format: judul => [[label, ikon Font Awesome], ...]
+    // Format: judul => [[label, ikon Font Awesome, URL opsional], ...]
     $sections = [
         'Weather & Briefing' => [
             ['Weather Image', 'fa-cloud', 'https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Indonesia.png'],
             ['Streamline', 'fa-map', 'https://stamet-beringin.bmkg.go.id/prakiraan-angin'],
-            ['METAR / TAFOR', 'fa-cloud-arrow-down'], ['BMKG TAF', 'fa-map'],
+            ['METAR', 'fa-cloud-arrow-down', 'https://web-aviation.bmkg.go.id/web/vis-metar?s=visibility_map_06-00.png'],
+            ['TAFOR', 'fa-map', 'https://aviation.bmkg.go.id/web/taf.php?lang=en'],
         ],
         'Clearance & Flight Information' => [
             ['Approach Charts', 'fa-chart-line'],
@@ -18,7 +19,7 @@
             ['Volcanic Ash', 'fa-mountain', 'https://abu.cikoytew.my.id'],
         ],
         'Operations Tools' => [
-            ['Fuel Weight Converter', 'fa-calculator'], ['Speed Calculator', 'fa-calculator'],
+            ['Fuel Weight Converter', 'fa-calculator', '/fuel-weight-converter'],
         ],
     ];
 @endphp
@@ -53,7 +54,6 @@
         .nav-right .pill, .nav-right .avatar { display:none; }
         .signin { display:inline-flex; min-height:42px; align-items:center; justify-content:center; gap:10px; padding:0 16px; border-radius:5px; background:var(--red); color:#fff; font-size:12px; font-weight:700; transition:background 160ms ease,transform 160ms ease; }
         .signin:hover, .hero-signin:hover { transform:translateY(-1px); background:#8d082d; }
-        .toggle { display:none; width:42px; height:42px; place-items:center; border:1px solid var(--line); border-radius:5px; background:#fff; color:var(--ink); cursor:pointer; }
         .hero { position:relative; isolation:isolate; display:grid; min-height:330px; grid-template-columns:minmax(0,1fr) 260px; align-items:center; gap:64px; padding:54px max(28px,calc((100vw - 1224px)/2)); overflow:hidden; background:linear-gradient(115deg,#0c2c45 0%,#164260 62%,#0d304b 100%); text-align:left; }
         .hero::before { content:""; position:absolute; z-index:-1; top:45%; right:-4%; width:44%; border-top:1px dashed rgba(178,218,231,.42); transform:rotate(-29deg); pointer-events:none; }
         .hero::after { content:"\f072"; position:absolute; z-index:-1; top:25%; right:23%; color:rgba(178,218,231,.55); font-family:"Font Awesome 6 Free"; font-size:20px; font-weight:900; transform:rotate(-29deg); pointer-events:none; }
@@ -87,10 +87,6 @@
         footer a { color:#fff; font-weight:700; }
         @media (max-width:1000px) {
             .nav-inner { min-height:70px; gap:12px; }
-            .toggle { display:grid; }
-            .menu { display:none; order:3; flex-basis:100%; align-items:flex-start; flex-direction:column; gap:0; margin:0; padding:2px 0 14px; }
-            .menu.open { display:flex; }
-            .menu a { width:100%; padding:11px 0; border:0; }
             .hero { min-height:300px; grid-template-columns:minmax(0,1fr) 210px; gap:30px; }
             .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 22px; }
         }
@@ -101,8 +97,6 @@
             .brand-copy strong { font-size:20px; }
             .brand-copy small { font-size:7px; }
             .signin { min-height:38px; padding:0 11px; font-size:11px; }
-            .toggle { width:38px; height:38px; }
-            .menu { width:100%; }
             .hero { min-height:0; grid-template-columns:1fr; gap:24px; padding:40px 20px 28px; }
             .hero h1 { font-size:48px; }
             .hero-clock { display:grid; grid-template-columns:1fr auto; gap:3px 14px; padding:13px 0 0; border-top:1px solid rgba(202,225,236,.28); border-left:0; }
@@ -124,17 +118,14 @@
     <header class="navbar">
         <nav class="nav-inner">
             <a href="/" class="brand">
-                <img class="brand-logo" src="{{ asset('Logo-IAT.svg') }}" alt="Logo Indonesia Air Transport">
+                <img class="brand-logo" src="{{ asset('logo-only.svg') }}" alt="Logo Indonesia Air Transport">
                 <span class="brand-copy"><strong>Portal IAT</strong><small>INDONESIA AIR TRANSPORT</small></span>
             </a>
             <div class="menu" id="menu">
-                <a href="#top" class="active">HOME</a>
-                <a href="#operation-access">OPERATION ACCESS</a>
-                <a href="#contact">CONTACT</a>
+                <a href="#top" class="active">Home</a>
             </div>
             <div class="nav-right">
                 <a class="signin" href="/login">Sign In <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                <button class="toggle" type="button" aria-label="Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
             </div>
         </nav>
     </header>
@@ -192,12 +183,6 @@
         }
         tick();
         setInterval(tick, 15000);
-
-        const toggle = document.querySelector('.toggle');
-        toggle.addEventListener('click', () => {
-            const open = document.getElementById('menu').classList.toggle('open');
-            toggle.setAttribute('aria-expanded', open);
-        });
     </script>
 </body>
 </html>

@@ -58,5 +58,17 @@ test('dashboard shows only pages explicitly granted by Master alongside fixed sh
         ->assertOk()
         ->assertSee('href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Indonesia.png"', false)
         ->assertSee('href="https://stamet-beringin.bmkg.go.id/prakiraan-angin"', false)
-        ->assertSee('href="https://notams.aim.faa.gov/notamSearch/nsapp.html#/"', false);
+        ->assertSee('href="https://web-aviation.bmkg.go.id/web/vis-metar?s=visibility_map_06-00.png"', false)
+        ->assertSee('href="https://aviation.bmkg.go.id/web/taf.php?lang=en"', false)
+        ->assertSee('href="https://notams.aim.faa.gov/notamSearch/nsapp.html#/"', false)
+        ->assertSee('href="/fuel-weight-converter"', false)
+        ->assertDontSee('Speed Calculator');
+    });
+
+    test('fuel weight converter is available as a public page', function () {
+        $this->get('/fuel-weight-converter')
+        ->assertOk()
+        ->assertSee('Fuel Weight Converter')
+        ->assertSee('LITRES')
+        ->assertSee('US GALS');
     });
