@@ -62,7 +62,13 @@ test('dashboard shows only pages explicitly granted by Master alongside fixed sh
         ->assertSee('href="https://aviation.bmkg.go.id/web/taf.php?lang=en"', false)
         ->assertSee('href="https://notams.aim.faa.gov/notamSearch/nsapp.html#/"', false)
         ->assertSee('href="/fuel-weight-converter"', false)
+        ->assertSee('href="/tkc"', false)
+        ->assertSee('Technical Knowledge Check')
         ->assertDontSee('Speed Calculator');
+
+        $this->get('/tkc')
+        ->assertOk()
+        ->assertSee('TECHNICAL KNOWLEDGE CHECK');
     });
 
     test('fuel weight converter is available as a public page', function () {

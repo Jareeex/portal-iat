@@ -17,8 +17,8 @@ class TkcSeeder extends Seeder
     public function run(): void
     {
         $department = Department::updateOrCreate(
-            ['code' => 'TKC'],
-            ['name' => 'Technical Knowledge Check', 'has_full_access' => false],
+            ['code' => 'OPS'],
+            ['name' => 'Operation', 'has_full_access' => false],
         );
 
         Page::updateOrCreate(

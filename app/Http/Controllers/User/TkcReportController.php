@@ -55,7 +55,7 @@ class TkcReportController extends Controller
                 'required',
                 'string',
                 'max:700000',
-                'regex:/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/',
+                'regex:/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/',
             ],
         ]);
 

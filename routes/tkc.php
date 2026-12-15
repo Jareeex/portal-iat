@@ -12,4 +12,4 @@ Route::post('/paket', [TkcController::class, 'start'])->name('tkc.start');
 Route::get('/tes/{token}', [TkcController::class, 'test'])->name('tkc.test');
 Route::post('/tes/{token}', [TkcController::class, 'submit'])->name('tkc.submit');
 
-Route::view('/selesai', 'tkc.complete')->name('tkc.complete');
+Route::redirect('/selesai', '/')->name('tkc.complete');

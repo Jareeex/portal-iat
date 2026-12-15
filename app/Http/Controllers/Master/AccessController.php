@@ -17,7 +17,7 @@ class AccessController extends Controller
      * Semua halaman + status akses user ini:
      *  - by_department: sudah otomatis terbuka (shared / departemennya / full-access)
      *  - granted: akses tambahan yang di-assign manual lewat checklist
-     * TKC Reports selalu membutuhkan assignment eksplisit selain Master.
+      * TKC Reports otomatis tersedia untuk departemennya; Master juga dapat memberi grant manual.
      */
     public function show(User $user): JsonResponse
     {
@@ -28,9 +28,10 @@ class AccessController extends Controller
         $pages = Page::query()->with('department:id,name,code')->orderBy('sort_order')->get()
             ->map(function (Page $page) use ($explicitPages, $full, $user): array {
                 $restrictedTkcReports = $page->key === 'tkc-reports' && ! $user->isMaster();
-                $byDepartment = ! $restrictedTkcReports && ($full
-                    || $page->department_id === null
-                    || $page->department_id === $user->department_id);
+                $byDepartment = $restrictedTkcReports
+                    ? ($user->department_id !== null && $page->department_id === $user->department_id)
+                    : ($full || $page->department_id === null || $page->department_id === $user->department_id);
+                $automaticEdit = $restrictedTkcReports && $byDepartment;
                 $explicit = $explicitPages->get($page->id);
 
                 return [
@@ -43,7 +44,9 @@ class AccessController extends Controller
                     'granted' => $explicit !== null,
                     'permission' => $user->isMaster()
                         ? 'edit'
-                        : ($explicit?->pivot->access_level ?? ($byDepartment ? 'view' : null)),
+                        : (($automaticEdit || $explicit?->pivot->access_level === 'edit')
+                            ? 'edit'
+                            : ($explicit?->pivot->access_level ?? ($byDepartment ? 'view' : null))),
                 ];
             });
 

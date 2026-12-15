@@ -52,7 +52,14 @@ test('a guest must enter biodata before starting the available package 01 test',
         'position' => 'Instructor',
     ])->assertRedirect(route('tkc.paket'));
 
-    $this->get('/tkc/paket')->assertOk()->assertSee('Paket 01');
+    $this->get('/tkc/paket')
+        ->assertOk()
+        ->assertSee('Technical Knowledge Check EC 155 B1 00 #')
+        ->assertSee('Technical Knowledge Check EC 155 B1 01')
+        ->assertSee('Technical Knowledge Check EC 155 B1 02 #')
+        ->assertSee('Technical Knowledge Check EC 155 B1 03 #')
+        ->assertSee('Technical Knowledge Check EC 155 B1 04 #')
+        ->assertSee('Technical Knowledge Check EC 155 B1 05 #');
     $this->from('/tkc/paket')->post('/tkc/paket', ['package_id' => $laterPackage->id])
         ->assertRedirect('/tkc/paket')
         ->assertSessionHasErrors('package_id');
@@ -62,14 +69,12 @@ test('a guest must enter biodata before starting the available package 01 test',
     $attempt = Attempt::query()->firstOrFail();
 
     $this->post('/tkc/tes/'.$attempt->token, ['answers' => [1 => 'b']])
-        ->assertRedirect(route('tkc.complete'));
+        ->assertRedirect(route('landing'))
+        ->assertSessionMissing('tkc.biodata');
 
     expect($attempt->refresh()->result)->toBe('PASS');
-    $this->get('/tkc/selesai')
-        ->assertOk()
-        ->assertSee('/login')
-        ->assertDontSee('Pilot One')
-        ->assertDontSee('PASS');
+    $this->get('/tkc/selesai')->assertRedirect(route('landing'));
+    $this->get(route('tkc.test', $attempt->token))->assertRedirect(route('landing'));
 });
 
 test('the TKC seeder creates all packages and loads only the available question bank', function () {
@@ -81,17 +86,18 @@ test('the TKC seeder creates all packages and loads only the available question 
     expect(Package::query()->where('code', '00')->firstOrFail()->is_active)->toBeFalse();
     expect(Package::query()->where('code', '02')->firstOrFail()->is_active)->toBeFalse();
     expect(Page::query()->where('key', 'tkc-reports')->exists())->toBeTrue();
-    expect(Department::query()->where('code', 'TKC')->exists())->toBeTrue();
+    expect(Department::query()->where('code', 'OPS')->exists())->toBeTrue();
+    expect(Page::query()->where('key', 'tkc-reports')->firstOrFail()->department->code)->toBe('OPS');
 });
 
 test('a guest receives 401 when requesting TKC reports', function () {
     $this->getJson('/api/tkc/reports')->assertUnauthorized();
 });
 
-test('an unassigned BOD user receives 403 until Master grants TKC report access', function () {
-    $tkcDepartment = Department::create([
-        'name' => 'Technical Knowledge Check',
-        'code' => 'TKC',
+test('TKC reports are available to Operation and other departments need a Master grant', function () {
+    $operationDepartment = Department::create([
+        'name' => 'Operation',
+        'code' => 'OPS',
         'has_full_access' => false,
     ]);
     $bodDepartment = Department::create([
@@ -100,7 +106,7 @@ test('an unassigned BOD user receives 403 until Master grants TKC report access'
         'has_full_access' => true,
     ]);
     $page = Page::create([
-        'department_id' => $tkcDepartment->id,
+        'department_id' => $operationDepartment->id,
         'key' => 'tkc-reports',
         'name' => 'TKC Reports',
         'route' => '/tkc/reports',
@@ -114,6 +120,16 @@ test('an unassigned BOD user receives 403 until Master grants TKC report access'
         'role' => User::ROLE_MASTER,
         'is_active' => true,
     ]);
+    $operationUser = User::factory()->create([
+        'department_id' => $operationDepartment->id,
+        'is_active' => true,
+    ]);
+
+    Sanctum::actingAs($operationUser);
+    $this->getJson('/api/tkc/reports')->assertOk()->assertJsonPath('total', 0);
+    expect(app(AccessService::class)->canEdit($operationUser, 'tkc-reports'))->toBeTrue();
+    expect(app(AccessService::class)->pagesFor($operationUser)
+        ->firstWhere('key', 'tkc-reports')?->access_level)->toBe('edit');
 
     Sanctum::actingAs($bodUser);
     $this->getJson('/api/tkc/reports')->assertForbidden();
@@ -198,7 +214,7 @@ test('an authorized user can review, sign, and download a submitted TKC report',
     $this->postJson('/api/tkc/reports/'.$attempt->id.'/signature', [
         'instructor_name' => 'Instructor One',
         'instructor_loa' => 'LOA-200',
-        'instructor_signature' => 'data:image/png;base64,aGVsbG8=',
+        'instructor_signature' => 'data:image/jpeg;base64,aGVsbG8=',
     ])->assertForbidden();
 
     app(AccessService::class)->sync($user, [$page->id], [$page->id]);
@@ -214,7 +230,7 @@ test('an authorized user can review, sign, and download a submitted TKC report',
     $this->postJson('/api/tkc/reports/'.$attempt->id.'/signature', [
         'instructor_name' => 'Instructor One',
         'instructor_loa' => 'LOA-200',
-        'instructor_signature' => 'data:image/png;base64,aGVsbG8=',
+        'instructor_signature' => 'data:image/jpeg;base64,aGVsbG8=',
     ])
         ->assertOk()
         ->assertJsonPath('instructor_name', 'Instructor One');

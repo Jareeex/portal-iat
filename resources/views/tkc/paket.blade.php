@@ -12,12 +12,17 @@
 
   <form method="POST" action="{{ route('tkc.start') }}" id="f">
     @csrf
-    @foreach ($packages as $p)
-      @php $ready = $p->code === '01' && $p->is_active && $p->questions_count > 0; @endphp
+    @php $packagesByCode = $packages->keyBy('code'); @endphp
+    @foreach (range(0, 5) as $number)
+      @php
+        $code = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+        $p = $packagesByCode->get($code);
+        $ready = $code === '01' && $p && $p->is_active && $p->questions_count > 0;
+      @endphp
       <label class="pkg {{ $ready ? '' : 'off' }}">
-        <input type="radio" name="package_id" value="{{ $p->id }}" @disabled(!$ready) required>
-        <b>Paket {{ $p->code }} &middot; {{ $p->name }}</b>
-        <small>{{ $ready ? $p->questions_count.' soal' : 'Belum tersedia' }}</small>
+        <input type="radio" name="package_id" value="{{ $p?->id }}" @disabled(!$ready) required>
+        <b>Technical Knowledge Check EC 155 B1 {{ $code }}{{ $ready ? '' : ' #' }}</b>
+        <small>{{ $ready ? $p->questions_count.' soal' : '#' }}</small>
       </label>
     @endforeach
     @error('package_id')<div class="err">{{ $message }}</div>@enderror

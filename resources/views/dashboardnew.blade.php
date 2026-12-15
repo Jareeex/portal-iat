@@ -20,6 +20,7 @@
         ],
         'Operations Tools' => [
             ['Fuel Weight Converter', 'fa-calculator', '/fuel-weight-converter'],
+            ['TKC - Technical Knowledge Check', 'fa-clipboard-check', '/tkc'],
         ],
     ];
 @endphp

@@ -74,7 +74,7 @@ class TkcController extends Controller
     {
         $attempt = Attempt::where('token', $token)->firstOrFail();
         if ($attempt->isSubmitted()) {
-            return redirect()->route('tkc.complete');
+            return redirect()->route('landing');
         }
 
         $questions = $attempt->package->questions()
@@ -115,7 +115,8 @@ class TkcController extends Controller
             'result' => $percent >= config('tkc.pass_percent') ? 'PASS' : 'FAIL',
             'submitted_at' => now(),
         ]);
+        $request->session()->forget('tkc.biodata');
 
-        return redirect()->route('tkc.complete');
+        return redirect()->route('landing');
     }
 }

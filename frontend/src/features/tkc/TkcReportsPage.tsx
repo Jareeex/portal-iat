@@ -19,6 +19,20 @@ function formatDate(value: string | null): string {
     });
 }
 
+function signatureImage(canvas: HTMLCanvasElement): string {
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const context = exportCanvas.getContext('2d');
+    if (!context) throw new Error('Tidak dapat menyiapkan tanda tangan.');
+
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    context.drawImage(canvas, 0, 0);
+
+    return exportCanvas.toDataURL('image/jpeg', 0.92);
+}
+
 export default function TkcReportsPage() {
     const { pages } = useAuth();
     const canSignReports =
@@ -37,6 +51,7 @@ export default function TkcReportsPage() {
     const [instructorName, setInstructorName] = useState('');
     const [instructorLoa, setInstructorLoa] = useState('');
     const [hasSignature, setHasSignature] = useState(false);
+    const [editingSignature, setEditingSignature] = useState(false);
     const signatureCanvas = useRef<HTMLCanvasElement>(null);
     const isDrawing = useRef(false);
 
@@ -88,6 +103,7 @@ export default function TkcReportsPage() {
                 setInstructorName(detail.instructor_name ?? '');
                 setInstructorLoa(detail.instructor_loa ?? '');
                 setHasSignature(false);
+                setEditingSignature(false);
             })
             .catch((cause) => {
                 if (active) setError(errorMessage(cause));
@@ -102,7 +118,7 @@ export default function TkcReportsPage() {
     }, [selectedId]);
 
     useEffect(() => {
-        if (!report || report.signed_at) return;
+        if (!report || (report.signed_at && !editingSignature)) return;
 
         const canvas = signatureCanvas.current;
         if (!canvas) return;
@@ -116,7 +132,7 @@ export default function TkcReportsPage() {
             context.lineCap = 'round';
             context.strokeStyle = '#111';
         }
-    }, [report]);
+    }, [report, editingSignature]);
 
     function point(event: PointerEvent<HTMLCanvasElement>): [number, number] {
         const bounds = event.currentTarget.getBoundingClientRect();
@@ -167,10 +183,10 @@ export default function TkcReportsPage() {
             const updated = await tkcReportService.saveSignature(report.id, {
                 instructor_name: instructorName,
                 instructor_loa: instructorLoa,
-                instructor_signature:
-                    signatureCanvas.current.toDataURL('image/png'),
+                instructor_signature: signatureImage(signatureCanvas.current),
             });
             setReport(updated);
+            setEditingSignature(false);
         } catch (cause) {
             setError(errorMessage(cause));
         } finally {
@@ -402,29 +418,41 @@ export default function TkcReportsPage() {
 
                     <h4>C. Pengesahan Instructor</h4>
                     {report.signed_at ? (
-                        <dl className="tkc-report-data">
-                            <div>
-                                <dt>Tanda Tangan</dt>
-                                <dd>
-                                    {report.instructor_signature && (
-                                        <img
-                                            className="tkc-report-signature"
-                                            src={report.instructor_signature}
-                                            alt="Tanda tangan instructor"
-                                        />
-                                    )}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt>Nama Instructor</dt>
-                                <dd>{report.instructor_name}</dd>
-                            </div>
-                            <div>
-                                <dt>No. LOA Instructor</dt>
-                                <dd>{report.instructor_loa}</dd>
-                            </div>
-                        </dl>
-                    ) : canSignReports ? (
+                        <>
+                            <dl className="tkc-report-data">
+                                <div>
+                                    <dt>Tanda Tangan</dt>
+                                    <dd>
+                                        {report.instructor_signature && (
+                                            <img
+                                                className="tkc-report-signature"
+                                                src={report.instructor_signature}
+                                                alt="Tanda tangan instructor"
+                                            />
+                                        )}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Nama Instructor</dt>
+                                    <dd>{report.instructor_name}</dd>
+                                </div>
+                                <div>
+                                    <dt>No. LOA Instructor</dt>
+                                    <dd>{report.instructor_loa}</dd>
+                                </div>
+                            </dl>
+                            {canSignReports && !editingSignature && (
+                                <button
+                                    type="button"
+                                    className="btn btn-ghost"
+                                    onClick={() => setEditingSignature(true)}
+                                >
+                                    Perbarui tanda tangan
+                                </button>
+                            )}
+                        </>
+                    ) : null}
+                    {canSignReports && (!report.signed_at || editingSignature) ? (
                         <form
                             className="tkc-signature-form"
                             onSubmit={(event) => void saveSignature(event)}
@@ -482,12 +510,12 @@ export default function TkcReportsPage() {
                                 {working ? 'Menyimpan...' : 'Simpan Pengesahan'}
                             </button>
                         </form>
-                    ) : (
+                    ) : !report.signed_at ? (
                         <Alert kind="info">
                             Laporan belum ditandatangani. Hubungi Master untuk
                             mendapatkan akses editable dan menyimpan pengesahan.
                         </Alert>
-                    )}
+                    ) : null}
                 </section>
             )}
         </div>

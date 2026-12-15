@@ -11,10 +11,11 @@ class AccessService
 {
     /**
      * Aturan akses:
-     *  - master: semua halaman aktif; TKC Reports tetap ditentukan per user
+      *  - master: semua halaman aktif
      *  - departemen full-access (BOD): semua halaman aktif kecuali TKC Reports
-     *  - user biasa: halaman shared (tanpa departemen) + halaman departemennya
-     *    + halaman tambahan yang di-assign master (user_page_access)
+      *  - user biasa: halaman shared (tanpa departemen) + halaman departemennya
+      *    + halaman tambahan yang di-assign master (user_page_access)
+      * TKC Reports otomatis tersedia untuk departemen Operation.
      */
     /** @return Builder<Page> */
     private function accessibleQuery(User $user): Builder
@@ -43,9 +44,15 @@ class AccessService
                         $automaticAccess->orWhere('pages.department_id', $user->department_id);
                     }
                 });
-            })->orWhere(function (Builder $tkcQuery) use ($extraIds): void {
+            })->orWhere(function (Builder $tkcQuery) use ($user, $extraIds): void {
                 $tkcQuery->where('pages.key', 'tkc-reports')
-                    ->whereIn('pages.id', $extraIds);
+                    ->where(function (Builder $accessQuery) use ($user, $extraIds): void {
+                        if ($user->department_id !== null) {
+                            $accessQuery->where('pages.department_id', $user->department_id);
+                        }
+
+                        $accessQuery->orWhereIn('pages.id', $extraIds);
+                    });
             });
         });
     }
@@ -62,7 +69,9 @@ class AccessService
             ->each(function (Page $page) use ($explicitPages, $user): void {
                 $page->setAttribute(
                     'access_level',
-                    ($user->isMaster() || $explicitPages->get($page->id)?->pivot->access_level === 'edit')
+                    ($user->isMaster()
+                        || $this->hasAutomaticEditAccess($user, $page)
+                        || $explicitPages->get($page->id)?->pivot->access_level === 'edit')
                         ? 'edit'
                         : 'view',
                 );
@@ -92,10 +101,23 @@ class AccessService
             return false;
         }
 
+        if ($pageKey === 'tkc-reports'
+            && $user->department_id !== null
+            && Page::query()->where('key', $pageKey)->where('department_id', $user->department_id)->exists()) {
+            return true;
+        }
+
         return $user->pages()
             ->where('pages.key', $pageKey)
             ->wherePivot('access_level', 'edit')
             ->exists();
+    }
+
+    private function hasAutomaticEditAccess(User $user, Page $page): bool
+    {
+        return $page->key === 'tkc-reports'
+            && $user->department_id !== null
+            && $page->department_id === $user->department_id;
     }
 
     /**
@@ -116,11 +138,11 @@ class AccessService
         $sync = [];
 
         foreach ($pages as $page) {
-            $isAutomatic = $page->key !== 'tkc-reports' && (
-                $user->hasFullAccess()
-                || $page->department_id === null
-                || $page->department_id === $user->department_id
-            );
+            $isAutomatic = $page->key === 'tkc-reports'
+                ? ($page->department_id !== null && $page->department_id === $user->department_id)
+                : ($user->hasFullAccess()
+                    || $page->department_id === null
+                    || $page->department_id === $user->department_id);
             $isEditor = isset($editIds[$page->id]);
 
             if ($isAutomatic && ! $isEditor) {
