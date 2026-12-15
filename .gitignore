@@ -11,6 +11,7 @@
 /database/seeders/data/*.json
 !/database/seeders/data/training-types.json
 /public/build
+/public/frontend
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage

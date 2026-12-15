@@ -10,5 +10,5 @@ Route::prefix('tkc')->group(base_path('routes/tkc.php'));
 Route::fallback(function () {
     abort_if(request()->is('api/*'), 404);
 
-    return response()->file(public_path('spa.html'));
+    return response()->file(public_path('frontend/index.html'));
 });
