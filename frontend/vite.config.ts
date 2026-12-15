@@ -4,9 +4,10 @@ import react from '@vitejs/plugin-react';
 // Dev: semua request /api diteruskan ke Laravel (php artisan serve), jadi tidak perlu setting CORS.
 export default defineConfig({
     plugins: [react()],
+    base: '/frontend/',
     build: {
-        outDir: '../public',
-        emptyOutDir: false,
+        outDir: '../public/frontend',
+        emptyOutDir: true,
     },
     server: {
         port: 5173,
