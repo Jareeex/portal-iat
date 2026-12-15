@@ -152,7 +152,11 @@
                 </header>
                 <div class="grid">
                     @foreach ($items as $item)
-                        <a href="{{ $item[2] ?? '/login' }}" class="tile">
+                        <a
+                            href="{{ $item[2] ?? '/login' }}"
+                            class="tile"
+                            @if ($item[3] ?? false) target="_blank" rel="noopener" @endif
+                        >
                             <span class="circle"><i class="fa-solid {{ $item[1] }}" aria-hidden="true"></i></span>
                             <span>{{ $item[0] }}</span>
                             <span class="tile-arrow"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>

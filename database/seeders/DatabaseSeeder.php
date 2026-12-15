@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
             ['department_id' => null,               'key' => 'dashboard',     'name' => 'Dashboard',    'route' => '/dashboard',     'icon' => 'layout-dashboard', 'sort_order' => 1],
             ['department_id' => $dept['HR']->id,    'key' => 'hr-employees',  'name' => 'Employees',    'route' => '/hr/employees',  'icon' => 'users',            'sort_order' => 10],
             ['department_id' => $dept['HR']->id,    'key' => 'hr-leave',      'name' => 'Leave',        'route' => '/hr/leave',      'icon' => 'calendar',         'sort_order' => 11],
+            ['department_id' => $dept['HR']->id,    'key' => 'allowances',    'name' => 'Allowance',    'description' => 'Slip dan perhitungan uang makan dan transport.', 'route' => '/allowances', 'icon' => 'file-text', 'sort_order' => 12],
             ['department_id' => $dept['IT']->id,    'key' => 'it-assets',     'name' => 'IT Assets',    'route' => '/it/assets',     'icon' => 'server',           'sort_order' => 20],
             ['department_id' => $dept['IT']->id,    'key' => 'it-subscriptions', 'name' => 'IT Subscription', 'route' => '/it/subscriptions', 'icon' => 'cloud', 'sort_order' => 21],
             ['department_id' => $dept['IT']->id,    'key' => 'it-tickets',    'name' => 'IT Tickets',   'route' => '/it/tickets',    'icon' => 'ticket',           'sort_order' => 22],
@@ -55,5 +56,6 @@ class DatabaseSeeder extends Seeder
         $this->call(TrainingPortalSeeder::class);
         $this->call(FisSeeder::class);
         $this->call(AttendanceWorkLocationSeeder::class);
+        $this->call(TkcSeeder::class);
     }
 }

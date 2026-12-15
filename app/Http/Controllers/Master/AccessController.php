@@ -17,6 +17,7 @@ class AccessController extends Controller
      * Semua halaman + status akses user ini:
      *  - by_department: sudah otomatis terbuka (shared / departemennya / full-access)
      *  - granted: akses tambahan yang di-assign manual lewat checklist
+     * TKC Reports selalu membutuhkan assignment eksplisit selain Master.
      */
     public function show(User $user): JsonResponse
     {
@@ -26,9 +27,10 @@ class AccessController extends Controller
 
         $pages = Page::query()->with('department:id,name,code')->orderBy('sort_order')->get()
             ->map(function (Page $page) use ($explicitPages, $full, $user): array {
-                $byDepartment = $full
+                $restrictedTkcReports = $page->key === 'tkc-reports' && ! $user->isMaster();
+                $byDepartment = ! $restrictedTkcReports && ($full
                     || $page->department_id === null
-                    || $page->department_id === $user->department_id;
+                    || $page->department_id === $user->department_id);
                 $explicit = $explicitPages->get($page->id);
 
                 return [

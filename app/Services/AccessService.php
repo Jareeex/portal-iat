@@ -11,7 +11,8 @@ class AccessService
 {
     /**
      * Aturan akses:
-     *  - master / departemen full-access (BOD): semua halaman aktif
+     *  - master: semua halaman aktif; TKC Reports tetap ditentukan per user
+     *  - departemen full-access (BOD): semua halaman aktif kecuali TKC Reports
      *  - user biasa: halaman shared (tanpa departemen) + halaman departemennya
      *    + halaman tambahan yang di-assign master (user_page_access)
      */
@@ -20,19 +21,32 @@ class AccessService
     {
         $query = Page::query()->where('pages.is_active', true);
 
-        if ($user->hasFullAccess()) {
+        if ($user->isMaster()) {
             return $query;
         }
 
         $extraIds = $user->pages()->pluck('pages.id');
 
         return $query->where(function (Builder $q) use ($user, $extraIds) {
-            $q->whereNull('pages.department_id')
-                ->orWhereIn('pages.id', $extraIds);
+            $q->where(function (Builder $pageQuery) use ($user, $extraIds): void {
+                $pageQuery->where('pages.key', '!=', 'tkc-reports');
 
-            if ($user->department_id) {
-                $q->orWhere('pages.department_id', $user->department_id);
-            }
+                if ($user->hasFullAccess()) {
+                    return;
+                }
+
+                $pageQuery->where(function (Builder $automaticAccess) use ($user, $extraIds): void {
+                    $automaticAccess->whereNull('pages.department_id')
+                        ->orWhereIn('pages.id', $extraIds);
+
+                    if ($user->department_id) {
+                        $automaticAccess->orWhere('pages.department_id', $user->department_id);
+                    }
+                });
+            })->orWhere(function (Builder $tkcQuery) use ($extraIds): void {
+                $tkcQuery->where('pages.key', 'tkc-reports')
+                    ->whereIn('pages.id', $extraIds);
+            });
         });
     }
 
@@ -48,7 +62,7 @@ class AccessService
             ->each(function (Page $page) use ($explicitPages, $user): void {
                 $page->setAttribute(
                     'access_level',
-                    $user->isMaster() || $explicitPages->get($page->id)?->pivot->access_level === 'edit'
+                    ($user->isMaster() || $explicitPages->get($page->id)?->pivot->access_level === 'edit')
                         ? 'edit'
                         : 'view',
                 );
@@ -102,9 +116,11 @@ class AccessService
         $sync = [];
 
         foreach ($pages as $page) {
-            $isAutomatic = $user->hasFullAccess()
+            $isAutomatic = $page->key !== 'tkc-reports' && (
+                $user->hasFullAccess()
                 || $page->department_id === null
-                || $page->department_id === $user->department_id;
+                || $page->department_id === $user->department_id
+            );
             $isEditor = isset($editIds[$page->id]);
 
             if ($isAutomatic && ! $isEditor) {
