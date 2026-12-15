@@ -84,7 +84,9 @@ export default function AccessPage() {
                 <h2>Access</h2>
                 <p className="muted">
                     Master dapat mengatur user sebagai view only atau editable
-                    untuk setiap halaman.
+                    untuk setiap halaman. Akses view pada TKC Reports dapat
+                    melihat hasil dan mengunduh PDF; akses editable juga dapat
+                    menyimpan pengesahan instructor.
                 </p>
             </div>
 

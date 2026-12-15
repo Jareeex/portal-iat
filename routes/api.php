@@ -10,6 +10,7 @@ use App\Http\Controllers\Master\UserController;
 use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\ReportController;
+use App\Http\Controllers\User\TkcReportController;
 use App\Http\Controllers\User\TrainingController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +63,15 @@ Route::middleware('auth:sanctum')->group(function () {
         ->whereUuid('notification');
 
     Route::get('reports', [ReportController::class, 'index'])->middleware('page.access:reports');
+    Route::prefix('tkc/reports')->middleware('page.access:tkc-reports')->group(function () {
+        Route::get('/', [TkcReportController::class, 'index']);
+        Route::get('{attempt}', [TkcReportController::class, 'show'])->whereNumber('attempt');
+        Route::post('{attempt}/signature', [TkcReportController::class, 'saveSignature'])
+            ->whereNumber('attempt')
+            ->middleware('page.access:tkc-reports,edit');
+        Route::get('{attempt}/pdf', [TkcReportController::class, 'downloadPdf'])->whereNumber('attempt');
+    });
+
     Route::prefix('training')->middleware('page.access:training')->group(function () {
         Route::get('/', [TrainingController::class, 'index']);
         Route::get('export', [TrainingController::class, 'export'])->middleware('page.access:training,edit');
