@@ -17,7 +17,7 @@
       @php
         $code = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
         $p = $packagesByCode->get($code);
-        $ready = $code === '01' && $p && $p->is_active && $p->questions_count > 0;
+        $ready = $p && $p->is_active && $p->questions_count > 0;
       @endphp
       <label class="pkg {{ $ready ? '' : 'off' }}">
         <input type="radio" name="package_id" value="{{ $p?->id }}" @disabled(!$ready) required>

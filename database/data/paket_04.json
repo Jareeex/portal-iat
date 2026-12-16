@@ -1,0 +1,665 @@
+{
+  "package": "04",
+  "questions": [
+    {
+      "no": 1,
+      "text": "Certification criteria EC 155 B1 is  :",
+      "options": {
+        "a": "The Helicopter is approved in the transport category under JAR 29 first issue CAT B and CAT A. Cat A operation is covered by supplement I",
+        "b": "Approved as fixed wing certification.",
+        "c": "CAT. A operation is covered by supplement II.",
+        "d": "None."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 2,
+      "text": "What is the maximum and minimum approved gross weight standard version ?",
+      "options": {
+        "a": "4300 kg - 2500 kg.",
+        "b": "4250 kg - 2400 kg.",
+        "c": "4000 kg - 2300 kg.",
+        "d": "4850 kg - 3000 kg."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 3,
+      "text": "IFR operating envelope, fully operational autopilot is :",
+      "options": {
+        "a": "With 4 axis uppermode  :  V min = 70 knot, other cases V min = 70 knot.",
+        "b": "With 4 axis uppermode  :  V min = 50 knot, other cases V min = 70 knot.",
+        "c": "With 4 axis uppermode  :  V min = 30 knot, other cases V min = 70 knot.",
+        "d": "With 4 axis uppermode  :  V min = 30 knot, other cases V min = 100 knot."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 4,
+      "text": "Lateral CG position with MTOW 4850 kg is :",
+      "options": {
+        "a": "0.09 m L and 0.09 m R.",
+        "b": "0.80 m L and 0.80 m R.",
+        "c": "0,01 m L and 0.01 m R.",
+        "d": "0.05 m L and 0.05 m R."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 5,
+      "text": "What are the main rotor RPM limits during power - on and minimum power - off flight ?",
+      "options": {
+        "a": "342 - 350 rpm and 316 rpm. (min stabilized).",
+        "b": "345 - 360 rpm and 320 rpm. (min stabilized).",
+        "c": "350 ± 10 rpm and 320 rpm.",
+        "d": "350 + 15/ - 10 rpm and 320 rpm."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 6,
+      "text": "IFR operating envelope, fully operational autopilot is :",
+      "options": {
+        "a": "With 4 axis uppermode  :  V min = 70 knot, other cases V min = 70 knot.",
+        "b": "With 4 axis uppermode  :  V min = 50 knot, other cases V min = 70 knot.",
+        "c": "With 4 axis uppermode  :  V min = 30 knot, other cases V min = 70 knot.",
+        "d": "With 4 axis uppermode  :  V min = 30 knot, other cases V min = 100 knot."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 7,
+      "text": "VNE Power OFF flight and VNE Power ON flight.",
+      "options": {
+        "a": "135 knots and 160 knots at S/L, weight < 4000 kgs.",
+        "b": "135 knots and 175 knots at -1500 ≤ Hp ≤ 2000 ft.",
+        "c": "135 knots and 155 knots at S/L, weight > 4100 kgs.",
+        "d": "135 knots and 175 knots at S/L, weight > 4300 kgs."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 8,
+      "text": "SAS mode (after AP. Failure) in IMC is  :",
+      "options": {
+        "a": "V min = Vy or 70 knot (IAS) whichever is greater, and Vne 120 knot.",
+        "b": "V min = Vy or 70 knot (IAS) whichever is greater, and Vne 130 knot.",
+        "c": "V min = Vy or 70 knot (IAS) whichever is greater, and Vne 155 knot.",
+        "d": "V min = Vy or 70 knot (IAS) whichever is greater, and Vne 175 knot."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 9,
+      "text": "Maximum permissible twin engine Torque in hover / take off and Forward flight / MCP.",
+      "options": {
+        "a": "100% and 94% (total torque).",
+        "b": "100% and 100% (total torque).",
+        "c": "100% and 86 % (total torque) or 10 and 8.8 on FLI.",
+        "d": "100% and 88% (total torque)."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 10,
+      "text": "“Decision Height” must be selected according to applicable requirements and not below :",
+      "options": {
+        "a": "100 feet.",
+        "b": "200 feet.",
+        "c": "300 feet.",
+        "d": "400 feet."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 11,
+      "text": "EC 155 B1 has two ARRIEL 2C2, in normal ops engines are monitored with :",
+      "options": {
+        "a": "Torque / TOT / N2 through the FLI.",
+        "b": "Torque / TOT / T4 through the CPDS.",
+        "c": "TOT / Torque / NR through the FLI.",
+        "d": "Torque / TOT / N1 through the FLI."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 12,
+      "text": "Use of RPM HIGH, is limited to “CAT. A Helipad” or “INCREASE SLOPE” operation for IAS  :",
+      "options": {
+        "a": "> Vy.",
+        "b": "> 120 knot.",
+        "c": "> 155 knot.",
+        "d": "< Vy."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 13,
+      "text": "Twin engine operation max t4 temperature at take off rating and max conts rating ?",
+      "options": {
+        "a": "845˚C and 775˚C.",
+        "b": "912˚C and 877˚C.",
+        "c": "835˚C and 785˚C.",
+        "d": "929˚C and 891˚C."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 14,
+      "text": "Wind speed for rotor starting and stopping is :",
+      "options": {
+        "a": "35 knot.",
+        "b": "30 knot.",
+        "c": "20 knot.",
+        "d": "10 knot."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 15,
+      "text": "EC 155 B1 has the CG datum is located 4 m (157.5 in) forward of the main rotor centerline, forward and rearward CG range on MTOW 4850 kg is :",
+      "options": {
+        "a": "3.80 – 4.05 m.",
+        "b": "3.87 – 3.99 m.",
+        "c": "3.80 – 4.06 m.",
+        "d": "3.878 – 3.985 m."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 16,
+      "text": "Engine oil pressure in flight is :",
+      "options": {
+        "a": "Minimum for N1 > 85 % = 2.8 bar and Minimum for N1 between 70% and 85% = 1.5 bar.",
+        "b": "Minimum for N1 > 85 % = 1.8 bar and Minimum for N1 between 70% and 85% = 1.5 bar.",
+        "c": "Minimum for N1 > 85 % = 8.1 bar and Minimum for N1 between 70% and 85% = 1.5 bar.",
+        "d": "Minimum for N1 > 85 % = 10 bar and Minimum for N1 between 70% and 85% = 1.5 bar."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 17,
+      "text": "Twin Engine FLI marking for MCP, MTOP ( 5 mint ), and Transient.",
+      "options": {
+        "a": "94% Tq, 100% Tq, 105% Tq,",
+        "b": "8.8, 10, 10.7.",
+        "c": "86% Tq, 100% Tq, 107% Tq.",
+        "d": "88% Tq, 100% Tq, 107% Tq."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 18,
+      "text": "Carriage of Flammable material in the luggage compartment is :",
+      "options": {
+        "a": "Allowed.",
+        "b": "No problem.",
+        "c": "Prohibited.",
+        "d": "Permission."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 19,
+      "text": "FLI marking for Single Engine for max : OEI CT, OEI LO, OEI HI.",
+      "options": {
+        "a": "58% Tq, 61% Tq, 69% Tq.",
+        "b": "55% Tq, 57% Tq, 68% Tq.",
+        "c": "12.4, 13.2, 14.6.",
+        "d": "63% Tq, 66% Tq, 73% Tq."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 20,
+      "text": "Maximum floor loading inside the cargo bay door is :",
+      "options": {
+        "a": "295 kg/m2.",
+        "b": "200 kg/m2.",
+        "c": "100 kg/m2.",
+        "d": "50 kg/m2."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 21,
+      "text": "Engine starting max. transient over temp, and max. cont’s t4 temperature.",
+      "options": {
+        "a": "865˚C (10s) and 750˚C.",
+        "b": "865˚C and 785˚C.",
+        "c": "860˚C and 785˚C.",
+        "d": "840˚C = Automatic shut off, and 750˚C = Limit upon starting."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 22,
+      "text": "Maximum weight inside of the cargo bay door  :",
+      "options": {
+        "a": "150 kg.",
+        "b": "200 kg.",
+        "c": "250 kg.",
+        "d": "300 kg."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 23,
+      "text": "Free Turbine / Nf Min. transient, Min & Max Continuous.",
+      "options": {
+        "a": "238 rpm, 316 & 380 rpm.",
+        "b": "420 rpm ( 5’s ), 320 rpm, 378 rpm.",
+        "c": "423 rpm ( 20’s ), 316 rpm, 345 - 360 rpm.",
+        "d": "420 rpm and 380 rpm, 320 rpm."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 24,
+      "text": "When the BAT/ESS switch to “ON”, check the voltage ≥ 23 V. Electrical power application start the “Self Test” of the engine computer,",
+      "options": {
+        "a": "Upon completion of the test, check W/L of “FADEC FAIL“& “GOV” are ON.",
+        "b": "Upon completion of the test, check W/L of “FADEC FAIL“& “GOV” are OFF.",
+        "c": "Upon completion of the test, check W/L of “FADEC FAIL“& “GOV” are NONE.",
+        "d": "Upon completion of the test, check W/L of “FADEC FAIL“& “GOV” are SOUNDING."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 25,
+      "text": "Minimum and Maximum fuel press engine starting.",
+      "options": {
+        "a": "0.2 bar and 1.2 bar.",
+        "b": "0.25 bar and 1.5 bar",
+        "c": "0.2 bar and 2.0 bar.",
+        "d": "0.25 bar and 2.5 bar."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 26,
+      "text": "On the 1st engine starting, if battery droop to < 17 V, your action is :",
+      "options": {
+        "a": "Check your ampere.",
+        "b": "Continue engine start.",
+        "c": "Stop starting sequence.",
+        "d": "Nothing to do."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 27,
+      "text": "MGB minimum oil press and max oil temp.",
+      "options": {
+        "a": "0.8 bar and 100˚C.",
+        "b": "0.8 bar and 130˚C.",
+        "c": "0.6 bar and 120˚C.",
+        "d": "0.6 bar and 150˚C."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 28,
+      "text": "It is recommended to set “IAS BUG” at desired airspeed without exceeding :",
+      "options": {
+        "a": "Vh + 30 knot.",
+        "b": "Vh + 20 knot.",
+        "c": "Vh + 10 knot.",
+        "d": "Vh + 5 knot."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 29,
+      "text": "Engine oil pressure normal range in flight and max. engine oil temp.",
+      "options": {
+        "a": "1.8 to 5 bar and 115˚C.",
+        "b": "2 to 6 bar and 115˚C.",
+        "c": "1.3 to 1.8 bar and 100˚C.",
+        "d": "5 to 6 bar and 200˚C."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 30,
+      "text": "Elevated heliport operation is :",
+      "options": {
+        "a": "Vtoss = 45 knot.",
+        "b": "TDP= 30 feet and fuselage rotation.",
+        "c": "LDP= 100 feet above the deck and V1 = 25 knot.",
+        "d": "All above is correct."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 31,
+      "text": "Hydraulic Oil pressure, Nominal and Maximum.",
+      "options": {
+        "a": "140 ± 20 bar and 170 bar.",
+        "b": "60 ± 6 bar and 68 bar.",
+        "c": "60 ± 8 bar and 72 bar.",
+        "d": "60 ± 6 bar and 70 bar."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 32,
+      "text": "Main rotor diameter of EC 155 B1 is :",
+      "options": {
+        "a": "10.00 meter.",
+        "b": "11.00 meter.",
+        "c": "12.00 meter.",
+        "d": "12.60 meter."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 33,
+      "text": "Which one is correct answer :",
+      "options": {
+        "a": "Main rotor is Starflex type, 4 blades, T/R 11 blades.",
+        "b": "Main rotor is classic type, 4 blades, T/R 11 blades.",
+        "c": "Main rotor is Spheriflex type, 5 blades, T/R 10 blades.",
+        "d": "Main rotor is Spheriflex type, 5 blades, T/R 11 blades."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 34,
+      "text": "Tail rotor diameter of EC 155 B1 is  :",
+      "options": {
+        "a": "3.00 meter.",
+        "b": "2.00 meter.",
+        "c": "1.10 meter.",
+        "d": "1.00 meter."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 35,
+      "text": "When BATT/ESS switch ON, check BAT W/L Out and Volt ≥ 23 Volt, then ;…",
+      "options": {
+        "a": "Start the Self test of the Eng Computer, check FADEC FAIL & GOV light are Out.",
+        "b": "Self Test : ΔNg pointer + 5 %, LEDs OEI Hi & Lo : On, TQ pointer 1 : 35 / 2 : 70 %.",
+        "c": "Gov.1 & 2, Diff Ng + GOV ( yellow ), TNG light, on FAU : SFOF - OK.",
+        "d": "Both b & c are correct."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 36,
+      "text": "The height of the helicopter EC 155 B1, from the ground to the top fairing is  :",
+      "options": {
+        "a": "4.50 meter.",
+        "b": "3.64 meter.",
+        "c": "3.00 meter.",
+        "d": "2.00 meter."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 37,
+      "text": "Maximum Rotor brake application and Max Wheel brake application.",
+      "options": {
+        "a": "175 Rpm and 40 knots.",
+        "b": "335 Rpm and 55 knots.",
+        "c": "120 Rpm and 35 knots.",
+        "d": "325 Rpm and 80 knots."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 38,
+      "text": "Total fuel capacity for standard tank is  :",
+      "options": {
+        "a": "1011.4 kg and unusable is 19 kg.",
+        "b": "900 kg  and unusable is 19 kg.",
+        "c": "1200 kg  and unusable is 19 kg.",
+        "d": "800 kg   and unusable is 19 kg."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 39,
+      "text": "Abort the starting procedure by setting the Eng # switch to Off if;…",
+      "options": {
+        "a": "Ignition is not effective after 30s and Batt voltage < 17 V.",
+        "b": "TOT numerical value is underscored, or Rotor does not run at N1 = 25%.",
+        "c": "The Eng # light is still On at N1 = 70 %, or FADEC FAIL caution light On.",
+        "d": "All above are correct."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 40,
+      "text": "MGB has two oil pump, “Main Pump” and “Emergency Pump”",
+      "options": {
+        "a": "Wrong.",
+        "b": "Correct.",
+        "c": "One pump only.",
+        "d": "Three pumps."
+      },
+      "answer": "b"
+    },
+    {
+      "no": 41,
+      "text": "Recommended Climb speed and Autorotation speed.",
+      "options": {
+        "a": "80 knots / Vy.",
+        "b": "100 knots and 135 knots.",
+        "c": "135 knots and 175 knots.",
+        "d": "75 knots TAS / Vy ( IAS less 1 knot per 1000 feet ) and 75 knots IAS."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 42,
+      "text": "The Aircraft is equipped with three separate hydraulic power supply systems, one RH primary system; one LH primary system; one LH auxiliary system.",
+      "options": {
+        "a": "Actually has two hydraulic system.",
+        "b": "Has no hydraulic system.",
+        "c": "Correct.",
+        "d": "Has four hydraulic system."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 43,
+      "text": "DIFF N1 ( red ) + audio warning + HI ( on FLI ), difference of N1 > 6 % between both engine.",
+      "options": {
+        "a": "Partial power loss on Eng with low N1, Pilot actions : Attain S/E flight conditions and, OEI rating selected as required.",
+        "b": "Monitor Engine parameter, and Prepare for possible Engine failure.",
+        "c": "Land as soon as practicable, Perform a precautionary landing without hovering.",
+        "d": "All above are correct."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 44,
+      "text": "ENG CHIP, Chip detected on Eng 1 or 2, Action: Chip Pulse Activate Once, if W/L Out – Continue the Flight. (Max. of 2 activation is possible during the flt).",
+      "options": {
+        "a": "All below answer are correct.",
+        "b": "If W/L still On, Attain Single Eng Flt Condition, Affected Eng # Idle.",
+        "c": "Check Eng parameter if Unsteady Eng # Off, Land As soon as Practicable.",
+        "d": "If Eng parameter Steady Land as soon as Practicable, During approach Eng # FLT."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 45,
+      "text": "OIL TEMP ( red ) W/L On : Eng 1 and / or 2 or MGB temp excessive,",
+      "options": {
+        "a": "Eng 1, 2 and MGB oil temp indicator check, If two eng overheated set IAS to Vy and Land Immediately.",
+        "b": "If one Eng overheated : Attain S/E flight conditions, ENG # Off, Land as soon as Practicable.",
+        "c": "If MGB temp > 120˚C : Set IAS 120 knots, if W/L still On – Land as soon as Practicable, If W/L Out – Continue Flight.",
+        "d": "Answer a, b, c are correct."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 46,
+      "text": "FADEC FAIL ( yellow ) + Red light on Cockpit overhead panel + HI ( on FLI ), + FF + END, meaning Major Governor failure, Pilot Action is :",
+      "options": {
+        "a": "OEI limit – Selected as required.",
+        "b": "Normal / Backup – switch to Backup.",
+        "c": "The BACKUP mode must be kept until the end of the flight. It is forbidden to revert to Manual, Perform a Continuous Approach at low Speed ( Around 40 knots ).",
+        "d": "Answer a, b, c are correct + continue the Flight."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 47,
+      "text": "ENG # ( red ) + Red light on Cockpit overhead panel: Eng oil press < 1,5bar.",
+      "options": {
+        "a": "All below answer are correct.",
+        "b": "Check Eng 1 or 2 oil pressure indicator, If P < 1,5 bar - Attain S/E flight conditions.",
+        "c": "On affected Engine : ENG # Off, Land as soon as Practicable.",
+        "d": "If oil P > 1,5 bar, Monitor Eng oil Press, Continue the Flight."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 48,
+      "text": "ENG FIRE ( red ) + FIRE W/L on SHOT 1 or 2 ( red ) + FSCL red light ( in flight), Attain Single Engine flight conditions, On affected Engine :",
+      "options": {
+        "a": "Answer b & c are correct.",
+        "b": "Fuel Shutoff Lever Aft, Eng # Off, Boost pumps Off, SHOT 1 Strike.",
+        "c": "Check EXT light On, 1 mint later if ENG FIRE & Fire W/L still On, SHOT 2 Strike, Check EXT light On, 1 mint later if Eng Fire & Fire W/L still On Land IMMEDIATELY, if W/L Out Land as soon as Practicable.",
+        "d": "FSO - Close, FFCL - Aft, Booster Pumps - Off, Actuate 1st Eng Fire Ext, and check Ext L/H or R/H light comes On."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 49,
+      "text": "FUEL Q ( red ) + QTY ( red ) 1 or 2 on Fuel management panel. ( Fuel in Feeder tank ≤ 14 kg ).",
+      "options": {
+        "a": "If quantities < 5%  5 minutes at MCP remains before shut down of the Engine concerned, Attain S/E flight conds, Land as soon as Practicable.",
+        "b": "If quantities > 5% - System Jet pump clogged, Avoid sudden maneuvers The unusable fuel increase by : 130 kgs LH, 20 kgs on RH group.",
+        "c": "Land as soon as Practicable.",
+        "d": "Answer a, b, c are correct."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 50,
+      "text": "Tail Rotor Failure.",
+      "options": {
+        "a": "Landing is easier when A/C weight is heavy, and wind come from the Left.",
+        "b": "At Airspeed < 50 knots, Go-Around is no longer possible due to Tail Fin efficiency loss.",
+        "c": "At Airspeed < 40 knots, Go-Around is no longer possible due to Tail Fin efficiency loss.",
+        "d": "At Airspeed < 80 knots, Go-Around is no longer possible due to Tail Fin efficiency loss."
+      },
+      "answer": "c"
+    },
+    {
+      "no": 51,
+      "text": "L/GEAR light is flashing when speed is below :",
+      "options": {
+        "a": "55 knots.",
+        "b": "50 knots.",
+        "c": "Vy.",
+        "d": "120 knots."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 52,
+      "text": "Emergency L/G Extension Procedure, Action :",
+      "options": {
+        "a": "L/G control to DOWN, L/G PUMP switch to EMERG.",
+        "b": "Wait approx 1 mint 3 Green light ON, then L/G Operating light Out. When L/G PUMP light ( on CAD ) comes On, Reset L/G Pump Switch to NORM.",
+        "c": "After Emergency extension, wait at least 8 minutes before retracting the L/G (in training flights).",
+        "d": "Answer a + b are correct."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 53,
+      "text": "FUEL ( yellow ) + PRS ( red ) 1 or 2 on Fuel Management Panel. ( Fuel Press < 0.25 bar ).",
+      "options": {
+        "a": "Answer b & c are correct.",
+        "b": "Fuel press indicator Check, Lower flight altitude, Avoid Hi power, Monitor Engine parameter.",
+        "c": "If parameter unsteady attain S/E flight conditions, Eng # Off, Land as soon as Practicable.",
+        "d": "If parameter steady Land Immediately."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 54,
+      "text": "HYD LH ( yellow ) + SERVO ( yellow ) : On, Hyd LH press < 85 bar.",
+      "options": {
+        "a": "Loss of the Main Servo control lower bodies and Tail Servo control LH.",
+        "b": "Restore the A/C to level attitude, Avoid sudden maneuvers, limit bank angle at 30˚ and avoid high rate of descend, Do not set the Hyd Isolate switch to cut off.",
+        "c": "Land as soon as Practicable.",
+        "d": "Answer a, b, c correct + Extend L/G using Emergency system."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 55,
+      "text": "MGB P ( red ) + MGB P ( yellow ) + MGB AUX P ( yellow ) : On, Oil press < 0.6 bar.",
+      "options": {
+        "a": "All below answer are correct.",
+        "b": "If confirm by Indicator reading, Land Asap.",
+        "c": "If safe landing is impossible : reduce the power to a minimum for continuation of the flight ( Vy in level flight ).",
+        "d": "Landing must be accomplished within 25 minutes following appearance of the alarm."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 56,
+      "text": "If BATT TEMP ( red ) light + at VEMD 31 V or GEN # PARAM OVERLIMIT ( yellow ) light On :",
+      "options": {
+        "a": "BATT/ESS Off, Faulty Gen Off.",
+        "b": "Engine restarting Impossible.",
+        "c": "If ICS inoperative, Switch ICS to EMER.",
+        "d": "a, b, c are correct + If W/L still On Land Asap, If W/L Out Cont Flight."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 57,
+      "text": "L/G EXTENSION Failure, Symptom : One or more green light remain Off.",
+      "options": {
+        "a": "Retract L/G and attempt to extend again, if unsuccessful: Perform Emergency L/G down Procedure.",
+        "b": "If not success again: Enter low Hover - Down Lock by ground personnel, if 3 green normal extend - LAND and leave EMERG L/G Pump running Until Final Shutdown, if not extend-RETRACT L/G make Belly Landing.",
+        "c": "Do not need to perform Emergency L/G down procedure.",
+        "d": "Answer a + b are correct."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 58,
+      "text": "If BUS TIE + GEN RH or LH ( yellow ) light ON, Short circuit on corresponding primary bus, Pilot action :",
+      "options": {
+        "a": "All below answer are correct.",
+        "b": "GEN # RST then ON, BUS TIE RST Press.",
+        "c": "If short circuit on LH bus, at RCU- ADC to ADC2, Extend L/G use Emergency.",
+        "d": "Land as soon as Practicable, If IMC transition to VMC asap."
+      },
+      "answer": "a"
+    },
+    {
+      "no": 59,
+      "text": "What is your action if AP ( red ) + AP ( yellow ) + at PFD flashing YR, P, C + AP disengagement lights are ON.",
+      "options": {
+        "a": "Take over the controls, and SAS : ON.",
+        "b": "Continue the Flight and recommended speed in IMC: Vy ≤ IAS ≤ 120 knots.",
+        "c": "Nothing to do.",
+        "d": "Answer a and b are correct."
+      },
+      "answer": "d"
+    },
+    {
+      "no": 60,
+      "text": "GEN RH + GEN LH ( yellow ) light, Cutout of both generators.",
+      "options": {
+        "a": "The batt supply the main buses, the endurance is 30 min with a batt charge to 80%.",
+        "b": "If Gen=0 try to reset it and then switch it Off. If voltage is 24 – 30 V switch it On, If not maintain switch Off, and complete mission.",
+        "c": "Exit from IMC asap, Extend L/G before Batt drop to below 22 Volt.",
+        "d": "Answer a & c are correct."
+      },
+      "answer": "d"
+    }
+  ]
+}

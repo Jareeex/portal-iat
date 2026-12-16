@@ -75,9 +75,13 @@ class TkcReportController extends Controller
         }
 
         $attempt->load('package');
+        $questions = $attempt->package->questions()
+            ->orderBy('number')
+            ->get();
 
         return Pdf::loadView('tkc.report-pdf', [
             'attempt' => $attempt,
+            'questions' => $questions,
             'passPercent' => config('tkc.pass_percent'),
         ])
             ->setPaper('a4')

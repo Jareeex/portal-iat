@@ -12,7 +12,7 @@ class TkcSeeder extends Seeder
 {
     /**
      * Membuat paket 00-05. Paket diaktifkan otomatis bila file
-     * database/data/paket_XX.json tersedia (saat ini baru paket 01).
+     * database/data/paket_XX.json tersedia.
      */
     public function run(): void
     {

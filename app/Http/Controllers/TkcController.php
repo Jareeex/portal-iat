@@ -53,7 +53,7 @@ class TkcController extends Controller
         $request->validate(['package_id' => 'required|exists:packages,id']);
         $package = Package::withCount('questions')->findOrFail($request->package_id);
 
-        if ($package->code !== '01' || ! $package->is_active || $package->questions_count === 0) {
+        if (! $package->is_active || $package->questions_count === 0) {
             return back()->withErrors(['package_id' => 'Paket ini belum tersedia.']);
         }
 

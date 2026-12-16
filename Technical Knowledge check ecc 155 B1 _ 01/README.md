@@ -3,7 +3,7 @@
 TKC berjalan di aplikasi Portal IAT:
 
 - Peserta mengisi biodata dan memulai tes tanpa login di `/tkc`.
-- Untuk saat ini hanya paket `01` yang dapat dimulai. Paket `00` dan `02`–`05` tetap nonaktif sampai data soal tersedia.
+- Paket dapat dimulai jika bank soal `database/data/paket_XX.json` tersedia dan sudah dimuat oleh seeder. Paket tanpa data soal tetap nonaktif.
 - Setelah tes dikumpulkan, hasil tidak ditampilkan secara publik. User harus login dan diberi akses **TKC Reports** oleh Master melalui **Master Panel → Access** untuk melihat hasil dan mengunduh PDF.
 - Laporan PDF hanya tersedia setelah pengesahan instructor (tanda tangan, nama, dan No. LOA) disimpan.
 

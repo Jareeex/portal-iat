@@ -18,6 +18,10 @@
         .pass { color: #187347; }
         .fail { color: #b30937; }
         .signature { height: 70px; max-width: 220px; }
+        .question { border-bottom: 1px solid #d5dde5; page-break-inside: avoid; padding: 8px 0; }
+        .question p { margin: 4px 0; }
+        .answer-wrong { color: #b30937; font-weight: bold; }
+        .answer-correction { color: #187347; font-weight: bold; }
         .footer { border-top: 1px solid #b6c3d1; color: #566; font-size: 9px; margin-top: 28px; padding-top: 8px; }
     </style>
 </head>
@@ -52,6 +56,27 @@
         <tr><th>Nama Instructor</th><td>{{ $attempt->instructor_name }}</td></tr>
         <tr><th>No. LOA Instructor</th><td>{{ $attempt->instructor_loa }}</td></tr>
     </table>
+
+    <h2>D. Rincian Soal dan Jawaban</h2>
+    @foreach ($questions as $question)
+        @php
+            $selected = $attempt->answers[$question->number] ?? null;
+            $options = $question->options();
+            $hasAnswer = isset($options[$selected]);
+            $isWrong = $hasAnswer && $selected !== $question->correct;
+        @endphp
+        <div class="question">
+            <p><strong>{{ str_pad($question->number, 2, '0', STR_PAD_LEFT) }}. {{ $question->text }}</strong></p>
+            @if ($hasAnswer)
+                <p class="{{ $isWrong ? 'answer-wrong' : '' }}"><strong>Answer:</strong> {{ strtoupper($selected) }}. {{ $options[$selected] }}</p>
+                @if ($isWrong)
+                    <p class="answer-correction"><strong>Correct answer:</strong> {{ strtoupper($question->correct) }}. {{ $options[$question->correct] }}</p>
+                @endif
+            @else
+                <p><strong>Answer:</strong> Tidak dijawab</p>
+            @endif
+        </div>
+    @endforeach
 
     <div class="footer">Dokumen ini digunakan sebagai bukti pencatatan hasil TKC untuk helikopter EC155 B1. INDONESIA AIR | TKC EC155 B1</div>
 </body>

@@ -77,14 +77,65 @@ test('a guest must enter biodata before starting the available package 01 test',
     $this->get(route('tkc.test', $attempt->token))->assertRedirect(route('landing'));
 });
 
-test('the TKC seeder creates all packages and loads only the available question bank', function () {
+test('active TKC packages 02 and 03 render their own question forms', function () {
+    $biodata = [
+        'full_name' => 'Pilot One',
+        'license_no' => 'LIC-100',
+        'position' => 'Instructor',
+    ];
+
+    foreach (['02', '03'] as $code) {
+        $package = Package::create([
+            'code' => $code,
+            'name' => "EC 155 B1_{$code}",
+            'is_active' => true,
+        ]);
+        Question::create([
+            'package_id' => $package->id,
+            'number' => 1,
+            'text' => "Question for package {$code}?",
+            'option_a' => 'A',
+            'option_b' => 'B',
+            'option_c' => 'C',
+            'option_d' => 'D',
+            'correct' => 'b',
+        ]);
+    }
+
+    $this->withSession(['tkc.biodata' => $biodata])
+        ->get(route('tkc.paket'))
+        ->assertOk()
+        ->assertSee('Technical Knowledge Check EC 155 B1 02')
+        ->assertSee('Technical Knowledge Check EC 155 B1 03');
+
+    foreach (['02', '03'] as $code) {
+        $package = Package::where('code', $code)->firstOrFail();
+        $this->post(route('tkc.start'), ['package_id' => $package->id])
+            ->assertRedirect();
+
+        $attempt = Attempt::where('package_id', $package->id)->firstOrFail();
+        $this->get(route('tkc.test', $attempt->token))
+            ->assertOk()
+            ->assertSee("Question for package {$code}?");
+    }
+});
+
+test('the TKC seeder creates all packages and loads every available question bank', function () {
     $this->seed(TkcSeeder::class);
 
     expect(Package::query()->count())->toBe(6);
     expect(Package::query()->where('code', '01')->firstOrFail()->is_active)->toBeTrue();
     expect(Package::query()->where('code', '01')->firstOrFail()->questions()->count())->toBe(55);
-    expect(Package::query()->where('code', '00')->firstOrFail()->is_active)->toBeFalse();
-    expect(Package::query()->where('code', '02')->firstOrFail()->is_active)->toBeFalse();
+    expect(Package::query()->where('code', '00')->firstOrFail()->is_active)->toBeTrue();
+    expect(Package::query()->where('code', '00')->firstOrFail()->questions()->count())->toBe(50);
+    expect(Package::query()->where('code', '02')->firstOrFail()->is_active)->toBeTrue();
+    expect(Package::query()->where('code', '02')->firstOrFail()->questions()->count())->toBe(55);
+    expect(Package::query()->where('code', '03')->firstOrFail()->is_active)->toBeTrue();
+    expect(Package::query()->where('code', '03')->firstOrFail()->questions()->count())->toBe(55);
+    expect(Package::query()->where('code', '04')->firstOrFail()->is_active)->toBeTrue();
+    expect(Package::query()->where('code', '04')->firstOrFail()->questions()->count())->toBe(60);
+    expect(Package::query()->where('code', '05')->firstOrFail()->is_active)->toBeTrue();
+    expect(Package::query()->where('code', '05')->firstOrFail()->questions()->count())->toBe(60);
     expect(Page::query()->where('key', 'tkc-reports')->exists())->toBeTrue();
     expect(Department::query()->where('code', 'OPS')->exists())->toBeTrue();
     expect(Page::query()->where('key', 'tkc-reports')->firstOrFail()->department->code)->toBe('OPS');
@@ -178,16 +229,37 @@ test('an authorized user can review, sign, and download a submitted TKC report',
         'name' => 'EC 155 B1_01',
         'is_active' => true,
     ]);
+    Question::create([
+        'package_id' => $package->id,
+        'number' => 1,
+        'text' => 'First report question?',
+        'option_a' => 'Wrong answer',
+        'option_b' => 'Correct answer',
+        'option_c' => 'Other answer',
+        'option_d' => 'Another answer',
+        'correct' => 'b',
+    ]);
+    Question::create([
+        'package_id' => $package->id,
+        'number' => 2,
+        'text' => 'Second report question?',
+        'option_a' => 'Other answer',
+        'option_b' => 'Another answer',
+        'option_c' => 'Correct second answer',
+        'option_d' => 'Wrong second answer',
+        'correct' => 'c',
+    ]);
     $attempt = Attempt::create([
         'token' => (string) Str::uuid(),
         'package_id' => $package->id,
         'full_name' => 'Pilot One',
         'license_no' => 'LIC-100',
         'position' => 'Instructor',
-        'total_questions' => 1,
+        'answers' => [1 => 'a', 2 => 'c'],
+        'total_questions' => 2,
         'correct_count' => 1,
-        'score' => 100,
-        'result' => 'PASS',
+        'score' => 50,
+        'result' => 'FAIL',
         'started_at' => now()->subMinute(),
         'submitted_at' => now(),
     ]);
@@ -236,6 +308,18 @@ test('an authorized user can review, sign, and download a submitted TKC report',
         ->assertJsonPath('instructor_name', 'Instructor One');
 
     expect($attempt->refresh()->instructor_loa)->toBe('LOA-200');
+
+    $html = view('tkc.report-pdf', [
+        'attempt' => $attempt->load('package'),
+        'questions' => $package->questions()->orderBy('number')->get(),
+        'passPercent' => 75,
+    ])->render();
+    expect($html)
+        ->toContain('First report question?')
+        ->toContain('class="answer-wrong"')
+        ->toContain('Correct answer:</strong> B. Correct answer')
+        ->toContain('Second report question?')
+        ->toContain('Answer:</strong> C. Correct second answer');
 
     $this->get('/api/tkc/reports/'.$attempt->id.'/pdf')
         ->assertOk()
