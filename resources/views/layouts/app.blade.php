@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'TKC EC155 B1') | Indonesia Air</title>
-<link rel="icon" href="{{ asset('logo-only.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ asset('Logo-IAT.svg') }}" type="image/svg+xml">
 <style>
 :root{--navy:#1b3f6e;--blue:#1d6fa5;--red:#c0123c;--line:#b6c3d1;--soft:#e9f0f7;--text:#1c2733;--bg:#f4f6f9}
 *{box-sizing:border-box}

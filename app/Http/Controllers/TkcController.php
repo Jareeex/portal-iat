@@ -54,7 +54,7 @@ class TkcController extends Controller
         $package = Package::withCount('questions')->findOrFail($request->package_id);
 
         if (! $package->is_active || $package->questions_count === 0) {
-            return back()->withErrors(['package_id' => 'Paket ini belum tersedia.']);
+            return back()->withErrors(['package_id' => 'This package is not available yet.']);
         }
 
         $attempt = Attempt::create([

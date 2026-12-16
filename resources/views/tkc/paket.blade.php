@@ -1,13 +1,13 @@
 @extends('layouts.app')
-@section('title', 'Pilih Paket')
+@section('title', 'Select Package')
 @section('content')
 <div class="wrap"><div class="sheet">
   <h1>TECHNICAL KNOWLEDGE CHECK</h1>
-  <p class="sub">TKC – EC155 B1 &middot; Pilih paket soal untuk memulai</p>
+  <p class="sub">TKC – EC155 B1 &middot; Select a question package to begin</p>
 
   <div class="meta">
-    {{ $biodata['full_name'] }} &middot; Lic. {{ $biodata['license_no'] }} &middot; {{ $biodata['position'] }}
-    &nbsp;<a href="{{ route('tkc.biodata') }}">ubah</a>
+    {{ $biodata['full_name'] }} &middot; License No. {{ $biodata['license_no'] }} &middot; {{ $biodata['position'] }}
+    &nbsp;<a href="{{ route('tkc.biodata') }}">Edit</a>
   </div>
 
   <form method="POST" action="{{ route('tkc.start') }}" id="f">
@@ -22,12 +22,12 @@
       <label class="pkg {{ $ready ? '' : 'off' }}">
         <input type="radio" name="package_id" value="{{ $p?->id }}" @disabled(!$ready) required>
         <b>Technical Knowledge Check EC 155 B1 {{ $code }}{{ $ready ? '' : ' #' }}</b>
-        <small>{{ $ready ? $p->questions_count.' soal' : '#' }}</small>
+        <small>{{ $ready ? $p->questions_count.' questions' : '#' }}</small>
       </label>
     @endforeach
     @error('package_id')<div class="err">{{ $message }}</div>@enderror
 
-    <p style="margin-top:22px"><button class="btn" type="submit">Mulai Test</button></p>
+    <p style="margin-top:22px"><button class="btn" type="submit">Start Test</button></p>
   </form>
 </div></div>
 @endsection

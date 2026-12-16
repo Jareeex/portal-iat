@@ -41,7 +41,10 @@ test('a guest must enter biodata before starting the available package 01 test',
     $this->get(route('tkc.biodata'))
         ->assertOk()
         ->assertSee('Logo-IAT.svg')
-        ->assertSee('TECHNICAL KNOWLEDGE CHECK');
+        ->assertSee('TECHNICAL KNOWLEDGE CHECK')
+        ->assertSee('Full Name')
+        ->assertSee('License Number')
+        ->assertSee('Continue to package selection');
     $this->get('/tkc/paket')->assertRedirect(route('tkc.biodata'));
     $this->post('/tkc/paket', ['package_id' => $package->id])
         ->assertRedirect(route('tkc.biodata'));
@@ -319,7 +322,16 @@ test('an authorized user can review, sign, and download a submitted TKC report',
         ->toContain('class="answer-wrong"')
         ->toContain('Correct answer:</strong> B. Correct answer')
         ->toContain('Second report question?')
-        ->toContain('Answer:</strong> C. Correct second answer');
+        ->toContain('Answer:</strong> C. Correct second answer')
+        ->toContain('page-break-before: always')
+        ->toContain('A. Personnel Data')
+        ->toContain('B. Questions and Answers');
+    expect(substr_count($html, '<th>Full Name</th>'))->toBe(2);
+    expect(substr_count($html, 'B. Test Results'))->toBe(1);
+    expect(substr_count($html, 'C. Instructor Endorsement'))->toBe(1);
+    expect(substr_count($html, 'TECHNICAL KNOWLEDGE CHECK REPORT'))->toBe(2);
+    expect(strpos($html, 'id="question-section"'))
+        ->toBeGreaterThan(strpos($html, 'C. Instructor Endorsement'));
 
     $this->get('/api/tkc/reports/'.$attempt->id.'/pdf')
         ->assertOk()

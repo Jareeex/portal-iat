@@ -2,8 +2,8 @@
 @section('title', 'Paket '.$attempt->package->code)
 @section('content')
 <div class="bar">
-  <span>{{ $attempt->full_name }} &middot; Paket {{ $attempt->package->code }}</span>
-  <span>Terjawab: <b id="done">0</b> / {{ $questions->count() }}</span>
+  <span>{{ $attempt->full_name }} &middot; Package {{ $attempt->package->code }}</span>
+  <span>Answered: <b id="done">0</b> / {{ $questions->count() }}</span>
 </div>
 <div class="wrap"><div class="sheet">
   <h1>TECHNICAL KNOWLEDGE CHECK</h1>
@@ -23,7 +23,7 @@
       </div>
     @endforeach
 
-    <p style="margin-top:24px"><button class="btn" type="submit">Kumpulkan Jawaban</button></p>
+    <p style="margin-top:24px"><button class="btn" type="submit">Submit Answers</button></p>
   </form>
 </div></div>
 
@@ -36,8 +36,8 @@ form.addEventListener('change', count);
 form.addEventListener('submit', e => {
   const left = total - Number(done.textContent);
   const msg = left > 0
-    ? left + ' soal belum dijawab. Tetap kumpulkan? Jawaban tidak dapat diubah setelah dikumpulkan.'
-    : 'Kumpulkan jawaban sekarang? Jawaban tidak dapat diubah setelah dikumpulkan.';
+    ? left + ' questions are unanswered. Submit anyway? Answers cannot be changed after submission.'
+    : 'Submit your answers now? They cannot be changed after submission.';
   if (!confirm(msg)) e.preventDefault();
 });
 </script>
