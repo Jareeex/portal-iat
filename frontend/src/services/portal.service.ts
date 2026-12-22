@@ -1,6 +1,28 @@
 import api from './api';
 import type { PortalPage } from '../types';
 
+export interface ActivityLog {
+    id: number;
+    actor_name: string;
+    actor_type: 'user' | 'public';
+    action: string;
+    description: string;
+    method: string;
+    path: string;
+    ip_address: string | null;
+    context: Record<string, unknown> | null;
+    menu: string;
+    title: string;
+    created_at: string | null;
+}
+
+export interface ActivityLogPage {
+    data: ActivityLog[];
+    current_page: number;
+    last_page: number;
+    total: number;
+}
+
 export const portalService = {
     dashboard: () =>
         api
@@ -11,9 +33,8 @@ export const portalService = {
             }>('/dashboard')
             .then((r) => r.data),
 
-    /** Contoh fitur yang dikunci per halaman (page.access:reports di backend). */
     reports: () =>
         api
-            .get<{ data: unknown[]; message: string }>('/reports')
+            .get<ActivityLogPage>('/reports')
             .then((r) => r.data),
 };

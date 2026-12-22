@@ -1,30 +1,93 @@
 import { useEffect, useState } from 'react';
 import { portalService } from '../../services/portal.service';
+import type { ActivityLog } from '../../services/portal.service';
 import { errorMessage } from '../../utils/error';
-import { Alert, Loader } from '../../components/common/Feedback';
+import { Alert, EmptyState, Loader } from '../../components/common/Feedback';
 
-/** Contoh halaman fitur: data diambil dari endpoint yang dikunci middleware page.access:reports. */
+function formatDate(value: string | null): string {
+    if (!value) return '-';
+
+    return new Date(value).toLocaleString('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'medium',
+    });
+}
+
 export default function ReportsPage() {
-    const [message, setMessage] = useState<string | null>(null);
+    const [logs, setLogs] = useState<ActivityLog[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        portalService
-            .reports()
-            .then((d) => setMessage(d.message))
-            .catch((e) => setError(errorMessage(e)))
-            .finally(() => setLoading(false));
+        let active = true;
+
+        async function loadLogs(showLoader = false): Promise<void> {
+            if (showLoader) setLoading(true);
+            try {
+                const response = await portalService.reports();
+                if (active) {
+                    setLogs(response.data);
+                    setError(null);
+                }
+            } catch (cause) {
+                if (active) setError(errorMessage(cause));
+            } finally {
+                if (active && showLoader) setLoading(false);
+            }
+        }
+
+        void loadLogs(true);
+        const interval = window.setInterval(() => void loadLogs(), 5000);
+
+        return () => {
+            active = false;
+            window.clearInterval(interval);
+        };
     }, []);
 
     return (
         <div>
             <div className="page-head">
-                <h2>Reports</h2>
+                <h2>Log Reports</h2>
+                <p className="muted">
+                    Semua aktivitas user dan form publik dari menu portal diperbarui otomatis setiap 5 detik.
+                </p>
             </div>
-            {loading && <Loader />}
+
             {error && <Alert>{error}</Alert>}
-            {message && <Alert kind="success">{message}</Alert>}
+
+            {loading ? (
+                <Loader />
+            ) : logs.length === 0 ? (
+                <EmptyState>Belum ada aktivitas yang tercatat.</EmptyState>
+            ) : (
+                <div className="table-wrap">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>User</th>
+                                <th>Aktivitas</th>
+                                <th>Menu</th>
+                                <th>Judul</th>
+                                <th>IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {logs.map((log) => (
+                                <tr key={log.id}>
+                                    <td>{formatDate(log.created_at)}</td>
+                                    <td>{log.actor_name}</td>
+                                    <td>{log.description}</td>
+                                    <td>{log.menu}</td>
+                                    <td>{log.title}</td>
+                                    <td>{log.ip_address ?? '-'}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
         </div>
     );
 }
