@@ -44,6 +44,30 @@ class TkcReportController extends Controller
         return response()->json($this->report($attempt->load('package')));
     }
 
+    public function update(Request $request, Attempt $attempt): JsonResponse
+    {
+        abort_unless($attempt->isSubmitted(), 404);
+
+        $data = $request->validate([
+            'full_name' => ['required', 'string', 'max:255'],
+            'license_no' => ['required', 'string', 'max:255'],
+            'position' => ['required', 'string', 'in:Instructor,Line Captain,First Officer (FO)'],
+        ]);
+
+        $attempt->update($data);
+
+        return response()->json($this->report($attempt->load('package')));
+    }
+
+    public function destroy(Attempt $attempt): JsonResponse
+    {
+        abort_unless($attempt->isSubmitted(), 404);
+
+        $attempt->delete();
+
+        return response()->json(['success' => true]);
+    }
+
     public function saveSignature(Request $request, Attempt $attempt): JsonResponse
     {
         abort_unless($attempt->isSubmitted(), 404);

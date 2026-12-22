@@ -40,6 +40,19 @@ export const tkcReportService = {
             .get<TkcReport>(`/tkc/reports/${attemptId}`)
             .then((response) => response.data),
 
+    update: (
+        attemptId: number,
+        data: { full_name: string; license_no: string; position: string },
+    ) =>
+        api
+            .put<TkcReport>(`/tkc/reports/${attemptId}`, data)
+            .then((response) => response.data),
+
+    delete: (attemptId: number) =>
+        api
+            .delete(`/tkc/reports/${attemptId}`)
+            .then((response) => response.data),
+
     saveSignature: (
         attemptId: number,
         signature: {

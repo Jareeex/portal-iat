@@ -52,6 +52,10 @@ export default function TkcReportsPage() {
     const [instructorLoa, setInstructorLoa] = useState('');
     const [hasSignature, setHasSignature] = useState(false);
     const [editingSignature, setEditingSignature] = useState(false);
+    const [editingReport, setEditingReport] = useState(false);
+    const [editFullName, setEditFullName] = useState('');
+    const [editLicenseNo, setEditLicenseNo] = useState('');
+    const [editPosition, setEditPosition] = useState('');
     const signatureCanvas = useRef<HTMLCanvasElement>(null);
     const isDrawing = useRef(false);
 
@@ -102,8 +106,12 @@ export default function TkcReportsPage() {
                 setReport(detail);
                 setInstructorName(detail.instructor_name ?? '');
                 setInstructorLoa(detail.instructor_loa ?? '');
+                setEditFullName(detail.full_name);
+                setEditLicenseNo(detail.license_no);
+                setEditPosition(detail.position);
                 setHasSignature(false);
                 setEditingSignature(false);
+                setEditingReport(false);
             })
             .catch((cause) => {
                 if (active) setError(errorMessage(cause));
@@ -187,6 +195,69 @@ export default function TkcReportsPage() {
             });
             setReport(updated);
             setEditingSignature(false);
+        } catch (cause) {
+            setError(errorMessage(cause));
+        } finally {
+            setWorking(false);
+        }
+    }
+
+    async function saveReport(event: FormEvent<HTMLFormElement>): Promise<void> {
+        event.preventDefault();
+        if (!report) return;
+
+        setWorking(true);
+        setError(null);
+        try {
+            const updated = await tkcReportService.update(report.id, {
+                full_name: editFullName,
+                license_no: editLicenseNo,
+                position: editPosition,
+            });
+            setReport(updated);
+            setEditingReport(false);
+            setPage((current) =>
+                current
+                    ? {
+                          ...current,
+                          data: current.data.map((item) =>
+                              item.id === updated.id
+                                  ? {
+                                        ...item,
+                                        full_name: updated.full_name,
+                                        license_no: updated.license_no,
+                                    }
+                                  : item,
+                          ),
+                      }
+                    : current,
+            );
+        } catch (cause) {
+            setError(errorMessage(cause));
+        } finally {
+            setWorking(false);
+        }
+    }
+
+    async function deleteReport(): Promise<void> {
+        if (!report) return;
+        if (!window.confirm(`Hapus laporan TKC milik ${report.full_name}?`)) return;
+
+        setWorking(true);
+        setError(null);
+        try {
+            await tkcReportService.delete(report.id);
+            setReport(null);
+            setSelectedId(null);
+            setPage((current) =>
+                current
+                    ? {
+                          ...current,
+                          data: current.data.filter((item) => item.id !== report.id),
+                          total: Math.max(0, current.total - 1),
+                      }
+                    : current,
+            );
         } catch (cause) {
             setError(errorMessage(cause));
         } finally {
@@ -357,19 +428,104 @@ export default function TkcReportsPage() {
                                 TKC EC155 B1 · Paket {report.package.code}
                             </p>
                         </div>
-                        {report.signed_at && (
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                disabled={working}
-                                onClick={() => void downloadPdf()}
-                            >
-                                {working
-                                    ? 'Menyiapkan PDF...'
-                                    : 'Cetak / Unduh PDF'}
-                            </button>
-                        )}
+                        <div>
+                            {canSignReports && (
+                                <button
+                                    type="button"
+                                    className="btn btn-ghost"
+                                    disabled={working}
+                                    onClick={() => setEditingReport(true)}
+                                >
+                                    Edit laporan
+                                </button>
+                            )}
+                            {canSignReports && (
+                                <button
+                                    type="button"
+                                    className="btn btn-danger"
+                                    disabled={working}
+                                    onClick={() => void deleteReport()}
+                                >
+                                    Hapus laporan
+                                </button>
+                            )}
+                            {report.signed_at && (
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    disabled={working}
+                                    onClick={() => void downloadPdf()}
+                                >
+                                    {working
+                                        ? 'Menyiapkan PDF...'
+                                        : 'Cetak / Unduh PDF'}
+                                </button>
+                            )}
+                        </div>
                     </div>
+
+                    {editingReport && canSignReports && (
+                        <form
+                            className="tkc-signature-form"
+                            onSubmit={(event) => void saveReport(event)}
+                        >
+                            <label>
+                                Nama Lengkap
+                                <input
+                                    required
+                                    maxLength={255}
+                                    value={editFullName}
+                                    onChange={(event) =>
+                                        setEditFullName(event.target.value)
+                                    }
+                                />
+                            </label>
+                            <label>
+                                No. Licence
+                                <input
+                                    required
+                                    maxLength={255}
+                                    value={editLicenseNo}
+                                    onChange={(event) =>
+                                        setEditLicenseNo(event.target.value)
+                                    }
+                                />
+                            </label>
+                            <label>
+                                Position
+                                <select
+                                    required
+                                    value={editPosition}
+                                    onChange={(event) =>
+                                        setEditPosition(event.target.value)
+                                    }
+                                >
+                                    <option value="Instructor">Instructor</option>
+                                    <option value="Line Captain">Line Captain</option>
+                                    <option value="First Officer (FO)">
+                                        First Officer (FO)
+                                    </option>
+                                </select>
+                            </label>
+                            <div>
+                                <button
+                                    type="submit"
+                                    className="btn btn-primary"
+                                    disabled={working}
+                                >
+                                    {working ? 'Menyimpan...' : 'Simpan perubahan'}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-ghost"
+                                    disabled={working}
+                                    onClick={() => setEditingReport(false)}
+                                >
+                                    Batal
+                                </button>
+                            </div>
+                        </form>
+                    )}
 
                     <h4>A. Data Personel</h4>
                     <dl className="tkc-report-data">

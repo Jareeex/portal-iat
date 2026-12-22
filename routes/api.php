@@ -66,6 +66,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('tkc/reports')->middleware('page.access:tkc-reports')->group(function () {
         Route::get('/', [TkcReportController::class, 'index']);
         Route::get('{attempt}', [TkcReportController::class, 'show'])->whereNumber('attempt');
+        Route::put('{attempt}', [TkcReportController::class, 'update'])
+            ->whereNumber('attempt')
+            ->middleware('page.access:tkc-reports,edit');
+        Route::delete('{attempt}', [TkcReportController::class, 'destroy'])
+            ->whereNumber('attempt')
+            ->middleware('page.access:tkc-reports,edit');
         Route::post('{attempt}/signature', [TkcReportController::class, 'saveSignature'])
             ->whereNumber('attempt')
             ->middleware('page.access:tkc-reports,edit');
